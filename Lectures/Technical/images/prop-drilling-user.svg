@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" width="560" height="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3a3a3a"/>
+    </marker>
+  </defs>
+  <rect width="560" height="440" fill="#ffffff"/>
+
+  <!-- App: owns the state -->
+  <rect x="30" y="20" width="250" height="64" rx="10" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1.5"/>
+  <text x="155" y="45" text-anchor="middle" font-size="17" font-weight="700" fill="#18181b">App</text>
+  <text x="155" y="69" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#3f3f46">const [user, setUser] = …</text>
+  <text x="300" y="57" font-size="14" fill="#3f3f46">owns user</text>
+
+  <line x1="155" y1="86" x2="155" y2="122" stroke="#3a3a3a" stroke-width="2" marker-end="url(#arr-grey)"/>
+  <text x="165" y="109" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#3f3f46">user</text>
+
+  <!-- ListPage: passes it on -->
+  <rect x="30" y="126" width="250" height="64" rx="10" fill="#fef3f2" stroke="#b42318" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="155" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#18181b">ListPage</text>
+  <text x="155" y="175" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#3f3f46">({ user })</text>
+  <text x="300" y="155" font-size="14" fill="#b42318">never uses user,</text>
+  <text x="300" y="173" font-size="14" fill="#b42318">only passes it on</text>
+
+  <line x1="155" y1="192" x2="155" y2="228" stroke="#3a3a3a" stroke-width="2" marker-end="url(#arr-grey)"/>
+  <text x="165" y="215" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#3f3f46">user</text>
+
+  <!-- ToDoList: passes it on -->
+  <rect x="30" y="232" width="250" height="64" rx="10" fill="#fef3f2" stroke="#b42318" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="155" y="257" text-anchor="middle" font-size="17" font-weight="700" fill="#18181b">ToDoList</text>
+  <text x="155" y="281" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#3f3f46">({ list, user })</text>
+  <text x="300" y="261" font-size="14" fill="#b42318">never uses user,</text>
+  <text x="300" y="279" font-size="14" fill="#b42318">only passes it on</text>
+
+  <line x1="155" y1="298" x2="155" y2="334" stroke="#3a3a3a" stroke-width="2" marker-end="url(#arr-grey)"/>
+  <text x="165" y="321" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#3f3f46">user</text>
+
+  <!-- ToDoItem: the one that reads it -->
+  <rect x="30" y="338" width="250" height="64" rx="10" fill="#f4f4f5" stroke="#3a3a3a" stroke-width="2"/>
+  <text x="155" y="363" text-anchor="middle" font-size="17" font-weight="700" fill="#18181b">ToDoItem</text>
+  <text x="155" y="387" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#3f3f46">elem.authorId === user.id</text>
+  <text x="300" y="367" font-size="14" font-weight="700" fill="#18181b">the only one that</text>
+  <text x="300" y="385" font-size="14" font-weight="700" fill="#18181b">reads user</text>
+
+  <text x="30" y="428" font-size="13" fill="#3f3f46">Each new value the deep component needs adds a prop to every box on the way.</text>
+</svg>
