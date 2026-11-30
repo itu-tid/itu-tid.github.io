@@ -95,6 +95,18 @@ The provider's value is `user`, the state in `App`. When somebody logs out, `set
 
 This is the difference from calling `Parse.User.current()` inside `ToDoItem`. That call would also give you the user, but React does not know it happened. Logging in or out would change what it returns without drawing anything, the same trap as in [Protecting Routes](../Routing/Protecting-Routes.md). A context carries *React state*, so changing it draws the screen again.
 
+## A context is dependency injection that React observes
+
+![The same chain with a context. App owns user and provides it with <UserContext value={user}>; ListPage and ToDoList know nothing of user; an arrow goes straight from the provider to ToDoItem, which reads user with useContext(UserContext) and is drawn again when it changes](../images/context-user.svg)
+
+On the board in class, `UserContext` got three labels: *singleton*, *dependency inversion*, and *global + React state*. Each is partly right, and the parts that are wrong are worth seeing:
+
+- **It is not global.** Only the components below the provider can read it. A second `<UserContext value={…}>` further down gives its own subtree a different value, so there can be two users in one app, one per subtree. A singleton has exactly one instance; a context has one per provider.
+- **It is dependency injection.** `ToDoItem` does not go and get the user, the way `Parse.User.current()` would. It only says that it needs one, and whatever provider sits above it decides which. That is also what makes it easy to try out on its own: wrap it in `<UserContext value={fakeUser}>` and it works without a login.
+- **It is an observer, and that part is React's.** The context holds no state of its own; the state is the `useState` in `App`, and the context is only the channel. What React adds is the subscription: every component that calls `useContext(UserContext)` is registered as a reader, and when the provider gets a new value, React draws each reader again. Without the `useState` behind it, a context would be a constant.
+
+So the precise name is long, but it says everything: a value scoped to a subtree, injected by its provider, and observed by React.
+
 ## A custom hook hides the context behind one name
 
 Each reader has to import both `useContext` and `UserContext`. A [custom hook](Custom-Hooks.md) folds the two into one line, and it is the one place to fix if the context ever changes:
@@ -140,6 +152,8 @@ React's model is that the screen is a function of the state, the state lives in 
 ### 3. Give one value that belongs in a context and one that should stay a prop, and explain why.
 
 ### 4. What does a component get from `useContext(UserContext)` if no `<UserContext>` provider is above it?
+
+### 5. A context is sometimes called a global variable. In what two ways is that wrong?
 
 ## References
 
