@@ -67,7 +67,7 @@ Course order, as the 2026 syllabus runs it — generated from it, so the two can
 | **10** · Nov 5 | No new notes: the session was questions and feedback for each group. | Solo hour replaced by group work |
 | **11** · Nov 12 | [Progressive Web Applications](Lectures/Technical/Tooling/Progressive-Web-Applications.md) · [When Users Break Your App](Lectures/Technical/Tooling/When-Users-Break-Your-App.md) · [Running Code Server-Side](Lectures/Technical/Backend/Running-Code-Server-Side.md) · [Efficient Communication](Lectures/Technical/Backend/Efficient-Communication-with-the-Backend.md) | Solo hour replaced by group work |
 | **12** · Nov 19 | [Custom Hooks](Lectures/Technical/React/Custom-Hooks.md) · [The Render Loop and Stale State](Lectures/Technical/React/The-Render-Loop-and-Stale-State.md) | Solo hour replaced by group work |
-| **13** · Nov 26 | [The useContext Hook](Lectures/Technical/React/The-useContext-Hook.md) · not covered in class, read at home: [Extracting Components and Where the State Goes](Lectures/Technical/React/Extracting-Components-and-Where-the-State-Goes.md) · [The useRef Hook](Lectures/Technical/React/The-useRef-Hook.md) · [Deploying Cloud Code from the Command Line](Lectures/Technical/Tooling/Deploying-Cloud-Code-from-the-Command-Line.md) | Solo hour replaced by group work |
+| **13** · Nov 26 | [The useContext Hook](Lectures/Technical/React/The-useContext-Hook.md) · not covered in class, read at home: [Extracting Components and Where the State Goes](Lectures/Technical/React/Extracting-Components-and-Where-the-State-Goes.md) · [Deploying Cloud Code from the Command Line](Lectures/Technical/Tooling/Deploying-Cloud-Code-from-the-Command-Line.md) | Solo hour replaced by group work |
 | **14** · Dec 3 | [Report Structure](Report-Structure.md) · [Exam Structure](Exam-Structure.md) · every note ends with its own Exam Questions | Solo hour replaced by group work |
 
 <!-- weeks:end -->
@@ -85,7 +85,6 @@ Short self-study modules in [`TopUps/`](TopUps), covering the background a lectu
 | week 4 | [6 · Async Programming & Promises](TopUps/6-Async-Programming-and-Promises.md) |
 | week 8 | [5 · Coding Practices](TopUps/5-Coding-Practices.md) |
 | week 9 | [4 · Layouts and Responsiveness](TopUps/4-Layouts-and-Responsiveness.md) |
-| week 13, optional | [2 · DOM Manipulation with JavaScript](TopUps/2-DOM-Manipulation-with-Javascript.md) |
 
 ## Chapters as PDF
 
