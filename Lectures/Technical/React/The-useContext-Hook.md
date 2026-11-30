@@ -105,7 +105,21 @@ On the board in class, `UserContext` got three labels: *singleton*, *dependency 
 - **It is dependency injection.** `ToDoItem` does not go and get the user, the way `Parse.User.current()` would. It only says that it needs one, and whatever provider sits above it decides which. That is also what makes it easy to try out on its own: wrap it in `<UserContext value={fakeUser}>` and it works without a login.
 - **It is an observer, and that part is React's.** The context holds no state of its own; the state is the `useState` in `App`, and the context is only the channel. What React adds is the subscription: every component that calls `useContext(UserContext)` is registered as a reader, and when the provider gets a new value, React draws each reader again. Without the `useState` behind it, a context would be a constant.
 
-So the precise name is long, but it says everything: a value scoped to a subtree, injected by its provider, and observed by React.
+The channel also works upwards, if the provider sends the setter down with the value:
+
+```jsx
+// App.jsx
+<UserContext value={{ user, setUser }}>
+
+// LogoutButton.jsx, anywhere below
+const { setUser } = useContext(UserContext);
+...
+<button onClick={async () => { await logOut(); setUser(null); }}>Log out</button>
+```
+
+The logout button changes the state in `App`, and every reader of the context draws again. It is the [callbacks-up](Extracting-Components-and-Where-the-State-Goes.md) idea without the drilling: `setUser` travels down through the context instead of through every component on the way.
+
+So the precise name is long, but it says everything: a context is **state scoped to a subtree**. Every component in the subtree can read it and, if the provider hands down the setter, change it, and React draws the readers again when it does.
 
 ## A custom hook hides the context behind one name
 
@@ -153,7 +167,7 @@ React's model is that the screen is a function of the state, the state lives in 
 
 ### 4. What does a component get from `useContext(UserContext)` if no `<UserContext>` provider is above it?
 
-### 5. A context is sometimes called a global variable. In what two ways is that wrong?
+### 5. A context is sometimes called a global variable. In what two ways is that wrong, and how can a component deep in the tree change its value?
 
 ## References
 
