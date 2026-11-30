@@ -61,11 +61,15 @@ B's handler was created in render 1, so it never saw render 2.
 
 There are three ways out, each with a cost.
 
-## Fix 1: an updater function works on the state as it is now
+## Fix 1: an updater function 
 
-A setter accepts either a new value or a function. We've seen how to call a setter with a value: 
+A react setter accepts either a new value or a function. 
+
+We've seen how to call a setter with a value: 
 
 ```jsx
+
+// a counter for likes 
 const [count, setCount] = useState(2);
 
 async function handleLike() {
@@ -77,6 +81,8 @@ async function handleLike() {
 To call it with an **updater function**: we pass a function that is to be run relative to the current version of the state: 
 
 ```jsx
+
+// a counter for likes 
 const [count, setCount] = useState(2);
 
 async function handleLike() {
