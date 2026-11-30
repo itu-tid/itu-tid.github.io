@@ -101,7 +101,7 @@ This is the difference from calling `Parse.User.current()` inside `ToDoItem`. Th
 
 On the board in class, `UserContext` got three labels: *singleton*, *dependency inversion*, and *global + React state*. Each is partly right, and the parts that are wrong are worth seeing:
 
-- **It is not global.** Only the components below the provider can read it. A second `<UserContext value={…}>` further down gives its own subtree a different value, so there can be two users in one app, one per subtree. A singleton has exactly one instance; a context has one per provider.
+- **It is global only within its subtree.** Only the components below the provider can read it. A second `<UserContext value={…}>` further down gives its own subtree a different value, so there can be two users in one app, one per subtree. A singleton has exactly one instance; a context has one per provider.
 - **It is dependency injection.** `ToDoItem` does not go and get the user, the way `Parse.User.current()` would. It only says that it needs one, and whatever provider sits above it decides which. That is also what makes it easy to try out on its own: wrap it in `<UserContext value={fakeUser}>` and it works without a login.
 - **It is an observer, and that part is React's.** The context holds no state of its own; the state is the `useState` in `App`, and the context is only the channel. What React adds is the subscription: every component that calls `useContext(UserContext)` is registered as a reader, and when the provider gets a new value, React draws each reader again. Without the `useState` behind it, a context would be a constant.
 
@@ -119,7 +119,7 @@ const { setUser } = useContext(UserContext);
 
 The logout button changes the state in `App`, and every reader of the context draws again. It is the [callbacks-up](Extracting-Components-and-Where-the-State-Goes.md) idea without the drilling: `setUser` travels down through the context instead of through every component on the way.
 
-So the precise name is long, but it says everything: a context is **state scoped to a subtree**. Every component in the subtree can read it and, if the provider hands down the setter, change it, and React draws the readers again when it does.
+So the precise name is long, but it says everything: a context is **state that is global within its subtree**. Every component in the subtree can read it and, if the provider hands down the setter, change it, and React draws the readers again when it does.
 
 ## A custom hook hides the context behind one name
 
