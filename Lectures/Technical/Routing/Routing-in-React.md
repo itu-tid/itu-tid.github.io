@@ -22,6 +22,10 @@ Which library? Look on npm and take the one everybody uses. Popularity is not a 
 npm install react-router-dom
 ```
 
+### Keeping the current page in `useState` means writing your own router
+
+A `page` state variable and conditional rendering would switch pages, and it is how a router starts. But `useState` knows nothing about the address bar. The back button, a link that opens one list, a refresh that lands where you were: each would have to be wired by hand. `react-router-dom` has already done that, so we take it.
+
 ## Routing with `react-router-dom`
 
 Everything below is from `todo-26`, or would fit into it.
@@ -212,23 +216,11 @@ The fix: make every unknown path load the app anyway, so the router gets to read
 
 > **In [todo-26](https://github.com/itu-tid/todo-26):** `git checkout week-06` ([browse it](https://github.com/itu-tid/todo-26/tree/week-06)). Look at the `build` script in `package.json`. This is the app as it stood at the end of the lecture.
 
-## Notes
+## Other routers
 
 ### Other routers solve the same problems
 - if you understand the concepts here you will have a much easier time understanding other similar libraries
 - the problems described above are the same
-
-## What came up in the lecture
-
-Things that happened while this was coded live, rather than things that were planned.
-
-### Keeping the current page in `useState` means writing your own router
-
-A `page` state variable and conditional rendering would switch pages, and it is how a router starts. But `useState` knows nothing about the address bar. The back button, a link that opens one list, a refresh that lands where you were: each would have to be wired by hand. `react-router-dom` has already done that, so we take it.
-
-## Read More
-- [React Router Declarative Mode](https://reactrouter.com/start/declarative/installation) - the official documentation - note that there's also Data Mode and Framework mode that we didn't talk about
-
 
 ## Exam Questions
 
@@ -252,3 +244,6 @@ A `page` state variable and conditional rendering would switch pages, and it is 
 ### 5. How would you read `show` from `/lists/abc?show=open`, and why keep it in the URL rather than in `useState`?
 
 ### 6. Your app is on GitHub Pages. Clicking to `/lists/abc` works; refreshing that page gives a 404. Why, and how do you fix it?
+
+## References
+- [React Router Declarative Mode](https://reactrouter.com/start/declarative/installation) - the official documentation - note that there's also Data Mode and Framework mode that we didn't talk about
