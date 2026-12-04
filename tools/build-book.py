@@ -56,6 +56,12 @@ def parts_of_book():
 
 LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)")
 TRAILING = ("exam questions", "references")
+# what a note may call its reading list; all of them end up in Further reading
+READING = {"references", "reading", "read more", "for a deeper dive", "further reading"}
+# A note's `## Appendix: …` sections are mechanics (dashboard clicks, a pull
+# request walked through). The book moves them to its own last appendix, and
+# leaves a pointer where they were: [(title, label, lines)]
+APPENDICES = []
 IMG_TAG = re.compile(r'<img\s[^>]*?src="([^"]+)"[^>]*>')
 MEDIA = None   # set by main(): where images end up, in a form LaTeX can include
 
@@ -110,17 +116,30 @@ def note_to_section(path, alone=False):
         elif not fence:
             if line.startswith("## "):
                 name = line[3:].strip().lower()
+                name = "references" if name in READING else name
                 current = name if name in TRAILING else None
+                if name.startswith("appendix:"):
+                    title = line[3:].strip()[len("appendix:"):].strip()
+                    title = title[0].upper() + title[1:]
+                    label = f"appendix-{len(APPENDICES) + 1}"
+                    APPENDICES.append((title, label, [f"### {title} {{#{label}}}", ""]))
+                    body += ["", f"*In detail: Appendix `\\ref{{{label}}}`{{=latex}}, "
+                                 f"{title}, on page `\\pageref{{{label}}}`{{=latex}}.*", ""]
+                    current = "appendix"
+                    continue
                 if current:
                     continue
             if alone and line.startswith("# "):
                 continue
             if line.startswith("#"):
-                line = ("#" if alone else "##") + line
+                line = ("#" if current == "appendix" or alone else "##") + line
             line = IMG_TAG.sub(lambda m: f"![]({m.group(1)})", line)
             line = LINK.sub(relink, line)
             line = re.sub(r'<div class="page-break"></div>', "", line)
-        (trailing[current] if current else body).append(line)
+        if current == "appendix":
+            APPENDICES[-1][2].append(line)
+        else:
+            (trailing[current] if current else body).append(line)
     return "\n".join(body), trailing["exam questions"], trailing["references"]
 
 
@@ -201,6 +220,12 @@ def main(wanted):
             md += [chapter_markdown(chapter, prose, notes), ""]
             for n in notes:
                 resource |= {str(n.parent), str(n.parent / "images")}
+    if APPENDICES:   # gathered from the notes while their chapters were written
+        if not any(p.lower().startswith("appendi") for p, _ in parts if not wanted or True):
+            md += ["```{=latex}", "\\appendix", "```", ""]
+        md += ["## The details", ""]
+        for _, _, lines in APPENDICES:
+            md += lines + [""]
 
     (build / "book.md").write_text("\n".join(md), "utf-8")
     shutil.copy(ROOT / "tools/book/preamble.tex", build)
