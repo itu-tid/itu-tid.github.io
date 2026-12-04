@@ -2,17 +2,19 @@
 
 Stories from [Zeeguu](https://zeeguu.org), a language-learning app, about inputs you did not think of as inputs, about how you find out that something broke, and about users who cost you money. This note is the problem; [Running Code Server-Side](../Backend/Running-Code-Server-Side.md) is the fix.
 
-## Users find inputs you never thought of as inputs
+## Extreme values
+
+### Users find inputs you never thought of as inputs
 
 Two stories from Zeeguu. The first is the one you expect; the second is the one worth learning from.
 
-### Some users type extreme values on purpose
+#### Some users type extreme values on purpose
 
 Zeeguu lets learners choose how many words they want to be learning at the same time. One user typed a 1 followed by fifty zeros into that box.
 
 This is the familiar case. A field accepts a number, so someone tries the largest number they can type, out of curiosity rather than malice. The fix is the one you already know: validate the input, and decide what the largest sensible value is before a user decides it for you.
 
-### Other users produce extreme values just by using the app a lot
+#### Other users produce extreme values just by using the app a lot
 
 The second story is more useful, because the user did nothing unusual.
 
@@ -22,11 +24,13 @@ The feed loads 20 articles at a time. One user scrolled through roughly 80 pages
 
 Nobody typed anything extreme. The extreme value was built by *our* code, from ordinary behavior repeated more times than we had imagined. No form validation would have caught it, because there was no form.
 
-## You find out only because the app reports its own errors
+## Error reports
+
+### You find out only because the app reports its own errors
 
 Nobody told us about the second story. We found out because Zeeguu sends its own errors to Sentry, an error-monitoring service.
 
-### Your users will not tell you when things don't work
+#### Your users will not tell you when things don't work
 
 The user saw nothing: the click just did not register. If the app had not been reporting its own errors, the bug would still be there.
 
@@ -41,7 +45,7 @@ and from then on every unhandled exception is sent to a dashboard, along with th
 
 For the story above, the Sentry report said, in one screen: this error, three times, on 5 October, from one person on Safari on a Mac, at this line of our code, with this SQL statement and these parameters. The 12,700-character list was right there in the parameters, which was the whole diagnosis. We did not have to reproduce the bug to understand it.
 
-### Error reports, session recordings and your own logs answer different questions
+#### Error reports, session recordings and your own logs answer different questions
 
 Error monitoring answers *what broke*. Two other tools answer questions it cannot:
 
@@ -50,27 +54,29 @@ Error monitoring answers *what broke*. Two other tools answer questions it canno
 
 For a user study, the third is the most useful: you can count how often the feature you built is used, instead of asking.
 
-## A limit has to be chosen, enforced on the server, and explained on the client
+## Limits
+
+### A limit has to be chosen, enforced on the server, and explained on the client
 
 The fix for the second story, and for every value that grows with use.
 
-### Anything that grows with use needs a limit you chose
+#### Anything that grows with use needs a limit you chose
 
 List lengths, history, retries, upload sizes, session lengths: anything that grows each time the user does something will one day be bigger than you expected. "Nobody will scroll that far" is an assumption, and the code relies on it whether you wrote it down or not.
 
 If you do not choose the limit, something else chooses it for you. Here it was a database column width, and it was enforced by crashing.
 
-### Choose the limit from what the data is for
+#### Choose the limit from what the data is for
 
 The scrolled-past list exists to detect sources a user skips. An article 1,500 cards above the click, flicked past in a fast scroll, says nothing about what the user wants. Keeping only the last 100 or so ids before the click keeps all of the meaning and fits the column with room to spare.
 
 So the right limit came from asking what the data means, not from looking up how much the column can hold.
 
-### Only a limit on the server holds
+#### Only a limit on the server holds
 
 Capping the list in the web app would help. But the iOS and Android apps already installed on people's phones keep sending the old, uncapped lists until each user updates, which can take months. The client can be polite about limits; the server is the only place where a limit actually holds.
 
-### The frontend explains a limit; the backend enforces it
+#### The frontend explains a limit; the backend enforces it
 
 Every limit therefore lives in two places, and each has a different job.
 
@@ -84,11 +90,11 @@ Every limit therefore lives in two places, and each has a different job.
 
 A limit that only the backend knows feels like a bug to the user: the button worked yesterday, and today it silently does nothing. A limit that only the frontend knows is not a limit at all. So write it twice, with the same number, and when it changes, change both.
 
-### Form validation is the frontend's half of a limit
+#### Form validation is the frontend's half of a limit
 
 Since week 2, todo-26's Add button is disabled while the field is empty: `disabled={text.length === 0}`. That is form validation, the smallest kind. The same form can explain the rest of its limits.
 
-#### The browser checks simple rules by itself, and says so in its own words
+##### The browser checks simple rules by itself, and says so in its own words
 
 HTML inputs take their rules as attributes, and the browser enforces them before the form is submitted:
 
@@ -100,7 +106,7 @@ HTML inputs take their rules as attributes, and the browser enforces them before
 
 It is free, and it works without any JavaScript. But the browser chooses the wording and the moment, and some rules are silent: `maxLength` just stops accepting keys, so the user does not learn why their typing stopped.
 
-#### A controlled input can explain a limit before the user reaches it
+##### A controlled input can explain a limit before the user reaches it
 
 Because the text is state ([Forms and Controlled Components](../React/Forms-and-Controlled-Components.md)), anything about it can be shown while the user types, and none of it needs new state:
 
@@ -114,11 +120,11 @@ const MAX = 200;
 
 The counter is derived from `text`, like the disabled button. It turns a silent `maxLength` into a limit the user can see coming.
 
-#### An error shown on the first keystroke is stupid and anti-usability! 
+##### An error shown on the first keystroke is stupid and anti-usability! 
 
 "Not a valid email" appearing after the user typed one letter is not help: they were not finished. Show a field's error when the user leaves the field or presses submit, and from then on update it as they type, so that it disappears the moment the value becomes valid.
 
-#### A failed save must not throw away what the user typed
+##### A failed save must not throw away what the user typed
 
 todo-26's `AddForm` clears the field right after handing the text to `onAdd`, before anyone knows whether the save worked:
 
@@ -140,17 +146,19 @@ try {
 
 The server's message is the backend's half of the limit reaching the user; [Running Code Server-Side](../Backend/Running-Code-Server-Side.md#a-toast-tells-the-user-what-the-server-refused-without-stopping-them) shows where it comes from.
 
-## Some users cost you money, and some users are scripts
+## Costly users and scripts
+
+### Some users cost you money, and some users are scripts
 
 So far the extreme values were accidents. The next ones cost you money, or come from someone who never opened your form.
 
-### Anything that costs you money per use needs a limit per user
+#### Anything that costs you money per use needs a limit per user
 
 Some of what your app does is free to you. Some is not. Zeeguu translates any word a learner taps, and every translation is a request to a paid translation service. One user tapping a thousand words a day is a learner; a script tapping a million is a bill. So Zeeguu limits **how many translations a user can ask for per day**. Nobody reading normally comes near the limit, and a runaway client or a misused account stops at it. The [next note](../Backend/Running-Code-Server-Side.md#a-secret-key-stays-on-the-server-and-the-app-asks-the-server-to-use-it) shows what such a limit looks like in code: about ten lines that count today's translations before calling the service.
 
 The same holds for anything metered: AI calls, text messages, emails, storage, even your free tier's request count. For each one, decide what a heavy but honest user needs, and stop there.
 
-### Creating an account is free, so somebody will create a million
+#### Creating an account is free, so somebody will create a million
 
 Zeeguu also limits **how many accounts can be created from the same network address** in a given time. Without such a limit, a script can create accounts as fast as the server answers: to spam other users, to get around the per-user limits above (a fresh account has a fresh daily quota), or just to fill your database.
 
@@ -160,7 +168,7 @@ The common defenses, from cheapest to most annoying for honest users:
 - a confirmation email that has to be clicked before the account works;
 - a CAPTCHA on the sign-up form.
 
-### Your form adds one item at a time; a script adds a million
+#### Your form adds one item at a time; a script adds a million
 
 Look at your own app with these two in mind:
 
