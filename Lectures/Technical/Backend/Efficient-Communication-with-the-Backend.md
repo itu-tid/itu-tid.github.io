@@ -2,7 +2,9 @@
 
 Your app talks to its backend over the network, and every conversation costs something: time for the user, and requests, bandwidth and money for you. This note is about having fewer, smaller conversations, and about how an app hears that something changed. None of it is specific to Parse; the [appendix](#appendix-in-parse) shows the Parse spelling.
 
-## Every request costs time, and on a hosted backend it also costs money
+## The cost of a request
+
+### Every request costs time, and on a hosted backend it also costs money
 
 A backend-as-a-service like Back4App is a computer someone else runs for you, and they charge for it. The free tier you use limits:
 
@@ -20,29 +22,35 @@ Here is the Network tab of a student app, MathsCamp, loading one screen:
 
 **Discussion:** Why might we want to improve this? To save money, or to have a faster app? Which of the two would a user notice?
 
-## One query, then one more for each result: the N+1 problem wastes the most requests
+## Fewer requests
+
+### One query, then one more for each result: the N+1 problem wastes the most requests
 
 The most common way to waste requests: you ask for a list of N things, and then, for each of them, you ask for one more thing. One request becomes N+1. With ten lists it is eleven requests; with a hundred, it is a hundred and one, each one a round trip the user waits for.
 
 **You have written one already, and you have already fixed one.** In week 5, [Loading the page, the simple way](Relationships-Between-Object-Classes.md#loading-the-page-the-simple-way) queried the lists, and then ran one more query *inside each list's block* for its to-dos. In week 6, [the sharing queries](Many-to-Many-Sharing-a-List.md#armins-lists-and-adas-members-are-ordinary-queries) asked for the memberships *together with* their lists and the lists' owners, so that "shared by ada" did not cost one extra request per list. That was the fix; this section gives the problem its name.
 
-## Related objects can come back in the same request, as in a SQL join
+### Related objects can come back in the same request, as in a SQL join
 
 The fix is always the same: tell the backend, in the first request, what else you are going to need. A query for to-dos that will be shown with their list's name asks for the to-dos *including* their lists. The backend follows the references on its side, where it is fast, and sends everything back in one answer.
 
 In SQL this is a `JOIN`. Every backend has a way to say it; in Parse it is `include` (see the appendix).
 
-## Fields the screen does not show are bandwidth wasted
+## Fewer fields
+
+### Fields the screen does not show are bandwidth wasted
 
 The opposite waste: one request, but far more data than the screen needs. A list of to-do titles does not need each to-do's long description, its attached photos, or its history. Ask for the fields you will show, and the answer gets smaller and faster.
 
 In SQL this is the difference between `SELECT *` and `SELECT title, done`. In Parse it is `select` and `exclude`.
 
-## Shared data changes while the user looks at it
+## Fresh data
+
+### Shared data changes while the user looks at it
 
 For most screens, nobody else changes the data while it is shown: you are editing your own list. But when a screen shows data that *other people* change (the shared grocery list your flatmate is ticking off in the shop, the household's meal plan, a chat), the screen goes stale. There are two ways to keep it fresh.
 
-### Polling asks again every few seconds, and is usually enough
+#### Polling asks again every few seconds, and is usually enough
 
 The simple way: set a timer, and when it fires, load the data again and show it. Nothing changes on the server; it is just the same query, repeated.
 
@@ -63,7 +71,7 @@ useEffect(() => {
 
 Because that cleanup is so easy to forget, next week [Custom Hooks](../React/Custom-Hooks.md#a-polling-timer-belongs-in-a-hook-because-its-cleanup-is-easy-to-forget) writes it once, as `useInterval`.
 
-### Push lets the server announce a change, and is worth it only when seconds matter
+#### Push lets the server announce a change, and is worth it only when seconds matter
 
 The other way round: the app keeps a connection to the server open and **subscribes** to a query, and the server sends a message the moment something matching it is created, changed or deleted. Nothing is asked twice; the update arrives as soon as it happens.
 
@@ -94,6 +102,8 @@ for (let todo of todos) {
 ### 5. A page polls every ten seconds with `setInterval` in a `useEffect`, without a cleanup function. What happens after the user has opened and left that page five times?
 
 ## Appendix: in Parse
+
+### `include` brings the object a pointer points at in the same request
 
 **Related objects: `include`.** A pointer comes back as just an id. `include` asks Parse to send the object it points at too:
 
