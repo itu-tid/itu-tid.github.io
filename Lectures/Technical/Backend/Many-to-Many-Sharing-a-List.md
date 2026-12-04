@@ -111,6 +111,10 @@ That does not let Armin change or delete Ada's account. The class only says who 
 
 If people in your app need more public than a username (a display name, an avatar), give that part a row of its own: a public `Profile`, pointing at the private `_User`.
 
+### Typing a username is the simplest way to share, not the only one
+
+Ada could also send Armin a link to the list. Opening it asks to join, and Ada gets a request she can accept. A link also fits in a QR code, which is how WhatsApp adds a contact: one person shows their code, the other scans it, and lands on the URL that creates the relationship. Both need a URL per list, which is what [Routing in React](../Routing/Routing-in-React.md) gives you. Typing the username is less code, and enough to start with.
+
 ## Sharing and leaving
 
 ### Sharing writes the fact twice: a membership row, and the ACLs
@@ -168,7 +172,6 @@ The same shape fits any many-to-many: labels on to-dos would be a `TodoLabel` cl
 
 > **In [todo-26](https://github.com/itu-tid/todo-26):** `git checkout week-05-sharing` ([browse it](https://github.com/itu-tid/todo-26/tree/week-05-sharing)). Look at `App.jsx`: `handleShare` writes both copies of the fact, the ACLs on the list and its to-dos and the `ListMember` row, in one `saveAll`; `loadLists` asks for my lists and my memberships; `handleLeave` deletes my row. And in `AuthPage.jsx`, sign-up makes the new user's row readable, so others can find it.
 
-
 ### Leaving is recorded in the data; access is still decided by the ACL
 
 Armin has destroyed his membership, and the list is off his screen. But the ACLs on the list and its to-dos still name him, and the server still lets him read them. `ListMember` is data; it opens and closes nothing.
@@ -193,23 +196,18 @@ Once `ListMember` exists, Ada could be a member of her own list too, and the `ow
 
 Parse lets you store an array of objects in a field, so a `members` array on the list is tempting. Resist it. An array has no room for information about the relationship. It lives inside the list, so only the list's owner can change it. It has to be rewritten in full to add one element. And it gets slow and awkward as soon as it is not tiny. Pointers for one-to-many, a join table for many-to-many. Those two cover everything you need this semester.
 
-## What came up in the lecture
-
-Things that happened while this was coded live, rather than things that were planned.
-
-### Typing a username is the simplest way to share, not the only one
-
-Ada could also send Armin a link to the list. Opening it asks to join, and Ada gets a request she can accept. A link also fits in a QR code, which is how WhatsApp adds a contact: one person shows their code, the other scans it, and lands on the URL that creates the relationship. Both need a URL per list, which is what [Routing in React](../Routing/Routing-in-React.md) gives you. Typing the username is less code, and enough to start with.
-
 ### An invitation deserves a class of its own
 
 If Armin has to accept before he is on the list, the pending state could be a column on `ListMember`, and every query for memberships would have to leave the pending ones out. Or it gets a class of its own: sharing creates an `Invitation`, Armin sees his invitations when he logs in, and accepting one creates the `ListMember` row. Both work. The second gives the concept a name, and a design whose concepts have names is easier to read, for you and for anyone, or any agent, working on your code.
+
+## Appendix: checking out a tag
 
 ### Checking out a tag leaves you on no branch, and `git stash` lets you move on
 
 `git checkout week-05-sharing` checks out a tag: one commit, not a branch. Git warns that you are in *detached HEAD* state. It looks scarier than it is. A branch moves forward with every commit you make; a detached HEAD is a snapshot you look at. For reading and running the code from the lecture, that is all you need.
 
 Change a file, then try to check out the next tag, and git refuses: your local changes would be overwritten. It is protecting work you do not care about. `git stash` puts the changes aside, on a stack you can take them back from with `git stash pop`, and the checkout goes through. `git checkout .` throws them away instead. If you do want to keep working on top of a tag, give the work a branch first: `git switch -c my-experiment`.
+
 
 ## Exam Questions
 
