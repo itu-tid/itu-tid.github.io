@@ -3,6 +3,7 @@
 
     python3 tools/build-book.py          # the whole book
     python3 tools/build-book.py 1        # just Part I, to look at the typesetting
+    python3 tools/build-book.py --watch  # rebuild on every change, until Ctrl-C
 
 pandoc turns the notes into LaTeX, tools/book/preamble.tex dresses them as a
 memoir book, and LuaLaTeX sets it. The weekly chapters stay on Chrome
@@ -135,7 +136,8 @@ def note_to_section(path, alone=False):
                 line = ("#" if current == "appendix" or alone else "##") + line
             line = IMG_TAG.sub(lambda m: f"![]({m.group(1)})", line)
             line = LINK.sub(relink, line)
-            line = re.sub(r'<div class="page-break"></div>', "", line)
+            # the same page break the weekly PDFs honor, written the same way
+            line = re.sub(r'<div class="page-break"></div>', lambda m: "\n```{=latex}\n\\clearpage\n```\n", line)
         if current == "appendix":
             APPENDICES[-1][2].append(line)
         else:
@@ -256,5 +258,30 @@ def main(wanted):
     print(f"{OUT}  (built in {build})")
 
 
+def watch(wanted):
+    """Rebuild whenever a note, book.md or the typesetting changes. Polls rather
+    than depending on fswatch; a build takes long enough that two seconds of
+    latency does not matter."""
+    import time
+
+    def stamp():
+        files = [ROOT / "book.md", *ROOT.glob("tools/book/*"), Path(__file__),
+                 *ROOT.glob("Lectures/**/*.md"), *ROOT.glob("TopUps/*.md"), *ROOT.glob("*.md")]
+        return max(f.stat().st_mtime for f in files if f.exists())
+
+    seen = None
+    while True:
+        now = stamp()
+        if now != seen:
+            seen = now
+            print(time.strftime("%H:%M:%S"), "building…", flush=True)
+            r = subprocess.run([sys.executable, __file__, *map(str, sorted(wanted))])
+            print(time.strftime("%H:%M:%S"), "done" if r.returncode == 0 else "FAILED", flush=True)
+            APPENDICES.clear()
+        time.sleep(2)
+
+
 if __name__ == "__main__":
-    main({int(a) for a in sys.argv[1:]})
+    args = sys.argv[1:]
+    wanted = {int(a) for a in args if a != "--watch"}
+    watch(wanted) if "--watch" in args else main(wanted)

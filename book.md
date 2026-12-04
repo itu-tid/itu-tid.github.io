@@ -6,7 +6,7 @@ The technical notes, as chapters instead of weeks. The chapters follow the order
 
 ## Part I · An app in the browser
 
-### 1 · Components and props
+### 1 · Components
 
 Code: [`week-01`](https://github.com/itu-tid/todo-26/tree/week-01)
 
