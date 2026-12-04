@@ -281,7 +281,7 @@ Parse.Cloud.beforeSave("TodoItem", (request) => {
 
 ### 8. In a relational database, deleting a list can delete its to-dos without any code. Name two things that still need code before a delete.
 
-## Appendix: the Parse mechanics
+## Appendix: Cloud Code in Parse
 
 ### Cloud code lives in the Back4App dashboard, not in your repository
 
