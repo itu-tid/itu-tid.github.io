@@ -74,7 +74,9 @@ You will not write an uncontrolled one in this course. You need the word anyway,
 
 That means `value` was `undefined` on the first render, usually because the state started as `undefined` rather than `""`.
 
-## Enter does nothing until the input is inside a form
+## Forms
+
+### Enter does nothing until the input is inside a form
 
 Give that button an `onClick` and it adds a to-do. Now press **Enter** in the input instead.
 
@@ -150,7 +152,9 @@ The default bites the first time you put a *second* button in a form. A **Clear*
 Later, when that `<input>` turns up in more than one place, it is worth pulling into a component of your own — see [Finding the Components](../Structure/Finding-the-Components.md).
 
 
-## The list is what owns the to-dos
+## The list and its items
+
+### The list is what owns the to-dos
 
 `onAdd` has been arriving from somewhere all this time. Here is the somewhere.
 
