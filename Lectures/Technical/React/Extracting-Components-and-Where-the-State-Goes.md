@@ -1,6 +1,8 @@
 # Extracting Components and Where the State Goes
 
-## A parent and its child talk in two directions, with two mechanisms
+## Parent and child
+
+### A parent and its child talk in two directions, with two mechanisms
 
 Components are arranged in a tree, and information has to travel along it. There are only two directions, and they use different mechanisms.
 
@@ -8,13 +10,13 @@ You have been writing both since week 2, without the names. The to-do list hands
 
 ![TodoList owns the todos and decides what removing means. It hands each TodoItem its todo, going down as a prop, and each TodoItem reports a click by calling onRemove(id), going back up as a callback](../images/props-down-callbacks-up.svg)
 
-### Data goes down as props, events come back up as callbacks
+#### Data goes down as props, events come back up as callbacks
 
 The parent hands each row what it needs to draw itself: its `todo`. Nothing comes back the same way. The row calls the function it was handed, `onRemove(id)`, and that is all it does: it is not deleting anything, it is *reporting a click*. You wrote this code in week 2, in [Forms and Controlled Components](Forms-and-Controlled-Components.md).
 
 A button has no idea who put it there, and it would be a worse button if it did. `TodoItem` knows nothing about `filter`, about the array, or that a list exists, so it works unchanged in an app that archives to-dos instead of deleting them. That is what you get for keeping the arrows pointing one way.
 
-### Passing `setTodos` down gives every row power over the whole list
+#### Passing `setTodos` down gives every row power over the whole list
 
 The tempting shortcut is to pass `setTodos` down and let the row remove itself:
 
@@ -32,11 +34,13 @@ The principle is older than React: **encapsulation**. Keep the data and the code
 
 <div class="page-break"></div>
 
-## Siblings share state through a parent of both
+## Siblings
+
+### Siblings share state through a parent of both
 
 Two siblings cannot talk to each other. There is no prop between them and no callback: each one only knows what its parent hands it. Extracting components makes this common, because it turns one component that knew everything into siblings that each know a part.
 
-### In todo-26, the New list form and the list rows are siblings
+#### In todo-26, the New list form and the list rows are siblings
 
 On todo-26's home page, the **New list** form and the rows under **My lists** are siblings. A list added in the form has to show up as a row. Neither can own `lists`: the form would hold the new list but draw nothing, and the rows would draw the lists but never hear of the new one. So `lists` lives above both, in `App`, which also loads it when you log in. `Home` owns none of it and only passes it along:
 
@@ -64,7 +68,7 @@ async function handleAddList(name) {
 <AddForm onAdd={onAddList} buttonLabel="New list" />
 ```
 
-### Lifting state up: take it out of both, put it in a parent, pass it down
+#### Lifting state up: take it out of both, put it in a parent, pass it down
 
 Imagine todo-26 had started differently, with the rows in their own component that also loads them:
 
@@ -83,7 +87,7 @@ That move is **lifting state up**. When two components need the same state:
 2. put it in a parent of both, usually the closest one;
 3. pass it down as props, with a callback for each way it can change.
 
-### Higher up, state lives longer; closer, fewer components pass it along
+#### Higher up, state lives longer; closer, fewer components pass it along
 
 In todo-26 it is not the closest one. That would be `Home`, the only page that shows the lists, yet `lists` lives one level higher, in `App`. Both are fine, as long as you can say why you chose.
 
