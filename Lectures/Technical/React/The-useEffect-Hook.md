@@ -1,6 +1,8 @@
 # useEffect and localStorage
 
-## A pure function does not reach outside itself, in either direction
+## Pure functions
+
+### A pure function does not reach outside itself, in either direction
 
 The term comes from functional programming, where the ideal is a **pure function**: one that computes its result and does nothing else. It makes two promises:
 
@@ -49,7 +51,9 @@ Which leaves us needing one word that covers both cases, and there is one:
 React has no use for that distinction. Saving your to-dos and loading them back are the same job done in two directions, and neither belongs in the body of a component. **So from here on this note says *impure*, and means either direction.**
 
 
-## The impure parts belong in an effect, not in the component body
+## Effects
+
+### The impure parts belong in an effect, not in the component body
 
 A component function has one job: return JSX. Anything else it does — writing to storage, reading it back, changing the page title, calling a backend — makes it impure, and belongs in an effect rather than in the body of the component.
 
@@ -139,7 +143,9 @@ You have already met this with `useState`: change the data, and React works out 
 You wrote neither arrow. You said what `todos` is, and what depends on it; React does the rest, in both directions.
 
 
-## An empty dependency list means run once, at mount
+## Running once
+
+### An empty dependency list means run once, at mount
 
 An effect with an **empty** array runs once, when the component first appears, and never again.
 
@@ -198,7 +204,9 @@ So if you see two entries in the console where you expected one, that is why, an
 It is worth knowing what this is *for*, though. An effect that **sends** something — a message, an order, a payment — would have sent it twice, and that is exactly the bug the double mount is designed to make visible while you are still at your desk.
 
 
-## Cleanup and the missing dependency list wait until there is a backend
+## Left for later
+
+### Cleanup and the missing dependency list wait until there is a backend
 
 `useEffect` has two further forms: a **cleanup function**, and no dependency list at all. Neither does anything useful against local storage, and both matter once an effect talks to a live backend. They are in [useEffect Against a Live Backend](../Backend/useEffect-Against-a-Live-Backend.md), with the problems that make them necessary.
 
