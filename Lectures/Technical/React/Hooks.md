@@ -2,7 +2,9 @@
 
 You have just used one. `useState` is a hook, and it is worth stopping for a moment on what that word means, because every other one you meet this term follows the same rules.
 
-## A hook is how a component reaches things React is holding for it
+## What a hook is
+
+### A hook is how a component reaches things React is holding for it
 
 Your component is a plain function. React calls it to get JSX, and then throws away every local variable inside it — that is why a normal `let count = 0` cannot survive a click.
 
@@ -10,9 +12,9 @@ But React itself remembers. It keeps a little store beside each component on scr
 
 That is the whole idea. Everything else is bookkeeping.
 
-## They all start with `use`
+### They all start with `use`
 
-Not decoration — it is how React's linter recognises them and checks the rules below. The three you will meet in this course:
+Not decoration — it is how React's linter recognizes them and checks the rules below. The three you will meet in this course:
 
 | hook | what it gets you | you reach for it |
 |---|---|---|
@@ -22,7 +24,9 @@ Not decoration — it is how React's linter recognises them and checks the rules
 
 State and refs both survive a re-render; only state causes one. You want a ref for something the screen does not depend on — the DOM node you need to focus, a timer's id, a counter nobody displays.
 
-## The rules: top level, always, unconditionally
+## The rules
+
+### The rules: top level, always, unconditionally
 
 - Call hooks at the **top level of a component**, not inside `if`, not inside a loop, not inside a nested function.
 - They can also be called from another hook, which is how custom hooks work.
