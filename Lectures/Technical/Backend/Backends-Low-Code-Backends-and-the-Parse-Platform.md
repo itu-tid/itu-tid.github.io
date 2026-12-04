@@ -91,6 +91,12 @@ Thus in JS you create an object of that class and when you save it it gets autom
 
 The `TodoItem` class is automatically created in the database if it didn't exist. This behavior can be turned off, and we *will* turn off next week. You will see why. 
 
+### `Parse.Object.extend` is not how you declare a class
+
+One of you asked what that line actually is, given that it is plainly not JavaScript class syntax. It is not. It is closer to a small language of its own, built out of function calls, which produces a class *at runtime*. You can tell it really is a class, because `new TodoItem()` works and `new` only works on classes.
+
+The same magic maps it onto a table you never created. That is the deal Parse offers, and it is worth naming it as a deal: a great deal of typing disappears, and in exchange you do not know exactly how your class became a table. Most of the time that is fine. It stops being fine on the day the mapping does something you did not expect.
+
 ### The promise can be written also with anonymous functions
 The two functions are given names on purpose. Written inline it is the same code, and that is the form you will meet often, especially in the examples, tutorials, and AI-generated code. 
 
@@ -116,9 +122,29 @@ function onError(error) {
 }
 ```
 
+### "API" turned out to mean four different things
 
+One of you asked, at `save()`, what an API actually is. The answer is not short, because the word is doing at least four jobs at once: the **browser API** (`history.back()`, speech recognition — the functions and classes the browser hands your code), an **SDK** like the Parse one you are using, an **HTTP API** whose operations are URLs you send requests to, and a **REST API**, a strict subset of that with firm rules about naming — rules most projects claim to follow and quietly do not.
 
+The part that belongs to this note: your `item.save()` becomes an HTTP request. The app id and the JavaScript key travel with *every* call, because HTTP is stateless and the server remembers nothing about you between requests; the object goes up as JSON and comes back as JSON. The SDK exists so that you never write that by hand.
 
+### The keys are written in plain text in every request your app sends
+
+Open your own to-do app, open the developer tools on the **Network** tab, and tick a checkbox. One request appears. Click it, and look at what your app sent:
+
+```
+POST https://parseapi.back4app.com/parse/classes/TodoItem/AbC123xY
+
+{"done":true, "_method":"PUT",
+ "_ApplicationId":"YOUR_APP_ID",
+ "_JavaScriptKey":"YOUR_JS_KEY"}
+```
+
+There they are. Not hidden in the bundle, not obfuscated: **in the body of every single request**, put there by your own code. `_ApplicationId` and `_JavaScriptKey` say **which application is calling**. Every visitor has them. They identify your app, and they prove nothing about the person using it.
+
+Anybody who can open your app can read them. That is not a bug in Parse, and there is no setting that fixes it: a key that the browser must send is a key the browser's owner can read. The request also shows the **class name** (`TodoItem`) and the **object id**, so a stranger now knows what your tables are called, and can address individual rows in them. What to do about that is the subject of [next week](Authorization-and-ACL-in-Parse.md).
+
+That is far enough for now; the rest, including calling the same server with `curl` and `fetch` instead of the SDK, is in [Web Service APIs](Web-Service-APIs.md), which comes back later in the course next to efficient communication with the backend.
 
 ## Reading objects
 
@@ -252,6 +278,10 @@ useEffect(() => {
 The empty `[]` is essential: it says *run this once, when the component first appears*. Without it the effect would run after every change to `todos` — and since it ends by setting `todos`, each load would trigger the next one.
 
 Notice what the state now starts as: `useState([])`, an empty list. Not because the list is empty, but because we do not know yet. We will come back to that.
+
+#### A word about the exam
+
+`useState` and `useEffect` are the floor. There is nothing more basic in React than those two. `useEffect(..., [])` meaning *run once, when the component first appears* is the kind of thing you will be asked to explain, and not being able to is the sort of gap that fails an exam by itself. If the empty array is still mysterious, go back to [useEffect and localStorage](../React/The-useEffect-Hook.md) before next week.
 
 #### Why not `useEffect(async () => ...)`
 
@@ -524,44 +554,6 @@ Same two things in the same order as before — **change the database, then chan
 
 The version above is not finished: it assumes the data arrives. What a component has to show while it has not arrived — and when it never does — is [The Three States of Remote Data](../React/The-Three-States-of-Remote-Data.md), which every component you write from here on will need.
 
-
-## What came up in the lecture
-
-Things that happened while this was coded live, rather than things that were planned.
-
-### `Parse.Object.extend` is not how you declare a class
-
-Asked in class what that line actually is, given that it is plainly not JavaScript class syntax. It is not. It is closer to a small language of its own, built out of function calls, which produces a class *at runtime*. You can tell it really is a class, because `new TodoItem()` works and `new` only works on classes.
-
-The same magic maps it onto a table you never created. That is the deal Parse offers, and it is worth naming it as a deal: a great deal of typing disappears, and in exchange you do not know exactly how your class became a table. Most of the time that is fine. It stops being fine on the day the mapping does something you did not expect.
-
-### A word about the exam
-
-Said in the room, and repeated here for whoever was not: `useState` and `useEffect` are the floor. There is nothing more basic in React than those two. `useEffect(..., [])` meaning *run once, when the component first appears* is the kind of thing you will be asked to explain, and not being able to is the sort of gap that fails an exam by itself. If the empty array is still mysterious, go back to [useEffect and localStorage](../React/The-useEffect-Hook.md) before next week.
-
-### "API" turned out to mean four different things
-
-`save()` prompted the question of what an API actually is, and answering it took a quarter of the lecture, because the word is doing at least four jobs at once: the **browser API** (`history.back()`, speech recognition — the functions and classes the browser hands your code), an **SDK** like the Parse one you are using, an **HTTP API** whose operations are URLs you send requests to, and a **REST API**, a strict subset of that with firm rules about naming — rules most projects claim to follow and quietly do not.
-
-The part that belongs to this note: your `item.save()` becomes an HTTP request. The app id and the JavaScript key travel with *every* call, because HTTP is stateless and the server remembers nothing about you between requests; the object goes up as JSON and comes back as JSON. The SDK exists so that you never write that by hand.
-
-### The keys are written in plain text in every request your app sends
-
-Open your own to-do app, open the developer tools on the **Network** tab, and tick a checkbox. One request appears. Click it, and look at what your app sent:
-
-```
-POST https://parseapi.back4app.com/parse/classes/TodoItem/AbC123xY
-
-{"done":true, "_method":"PUT",
- "_ApplicationId":"YOUR_APP_ID",
- "_JavaScriptKey":"YOUR_JS_KEY"}
-```
-
-There they are. Not hidden in the bundle, not obfuscated: **in the body of every single request**, put there by your own code. `_ApplicationId` and `_JavaScriptKey` say **which application is calling**. Every visitor has them. They identify your app, and they prove nothing about the person using it.
-
-Anybody who can open your app can read them. That is not a bug in Parse, and there is no setting that fixes it: a key that the browser must send is a key the browser's owner can read. The request also shows the **class name** (`TodoItem`) and the **object id**, so a stranger now knows what your tables are called, and can address individual rows in them. What to do about that is the subject of [next week](Authorization-and-ACL-in-Parse.md).
-
-We went into it far enough in the room for now; the rest, including calling the same server with `curl` and `fetch` instead of the SDK, is in [Web Service APIs](Web-Service-APIs.md), which comes back later in the course next to efficient communication with the backend.
 
 ## Exam Questions
 
