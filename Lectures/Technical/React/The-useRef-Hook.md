@@ -51,7 +51,7 @@ useEffect(() => {
 
 ## A ref keeps the latest callback without restarting the timer
 
-[Custom Hooks](Custom-Hooks.md#a-polling-timer-belongs-in-a-hook-because-its-cleanup-is-easy-to-forget) wrote `useInterval` with the callback in the effect's dependency array:
+[Custom Hooks](Custom-Custom-Hooks.md#a-polling-timer-belongs-in-a-hook-because-its-cleanup-is-easy-to-forget) wrote `useInterval` with the callback in the effect's dependency array:
 
 ```jsx
 export function useInterval(callback, milliseconds) {
