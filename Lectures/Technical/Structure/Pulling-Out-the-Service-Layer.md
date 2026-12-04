@@ -4,7 +4,9 @@ It works on the `todo-26` app as it stands after [Routing in React](../Routing/R
 
 > **In todo-26:** `git checkout week-06-routing` is where this note starts, and `git checkout week-08-service-layer` is where it ends. `git diff week-06-routing week-08-service-layer -- src` shows every line that moved.
 
-## Every component in todo-26 knows how Parse works
+## The problem
+
+### Every component in todo-26 knows how Parse works
 
 Count the files in `src/` that `import Parse from "parse"`: `App.jsx`, `ToDoList.jsx`, `ListPage.jsx`, `AuthPage.jsx`. Half of the eight components. And `Home`, which does not import it, still calls `item.get("name")` on a Parse object it was handed.
 
@@ -47,7 +49,9 @@ Forty lines in a click handler, and only the two `alert`s are about the screen. 
 
 Nothing is broken. It worked when each of you wrote it alone. It stops working when four people share the code: the one changing how the home page looks and the one fixing a sharing bug are editing the same function.
 
-## A component says *what* should happen; a service says *how*
+## The service layer
+
+### A component says *what* should happen; a service says *how*
 
 This is the principle from the [Component Extraction Cheat Sheet](Component-Extraction-Cheatsheet.md), one level up: **code in a component should be at the same abstraction level.** A click handler that reads "share this list with this user, then tell the user it worked" is at one level. One that builds queries and ACLs between those two steps is at three.
 
@@ -69,7 +73,7 @@ src/
 
 One service per kind of thing the app handles, which in todo-26 is one per Parse class, give or take: users, lists, to-dos.
 
-## The service knows nothing about React; the state stays in the component
+### The service knows nothing about React; the state stays in the component
 
 Here is `todoService.js`, every line of it moved out of `ToDoList.jsx`:
 
@@ -186,7 +190,7 @@ export default function ToDoList({ list }) {
 
 Each handler now has the same three beats: ask the service, update the state, or tell the user it failed. You can read it without knowing what Parse is.
 
-## The service throws; the component decides how to tell the user
+### The service throws; the component decides how to tell the user
 
 Look at what happened to the two `alert`s in `handleShare`. The service cannot call `alert`. It does not know whether it is running behind a button, a form with an error line, or a test. So where the old code alerted and returned, the service throws:
 
@@ -220,7 +224,9 @@ async function handleShare(list, username) {
 
 The user sees exactly what they saw before. That is the test of a refactoring: **the behaviour does not change, only where the code lives.**
 
-## Move one function at a time, and click through the app after each move
+## The refactoring
+
+### Move one function at a time, and click through the app after each move
 
 Do not move everything in one sitting and then find out what broke. Move one function, run the app, try the thing it does, commit. Then the next.
 
@@ -234,7 +240,7 @@ A good order is from the leaves inwards:
 
 Each step is one branch and one pull request, which is what [Collaboration with Git-Flow](../Tooling/Collaboration-with-Git-Flow.md) is for. A reviewer can check "this moved, and nothing else changed" in a two-minute diff. Nobody can check that in a diff that touches every file.
 
-## When it is done, only `services/` imports Parse
+### When it is done, only `services/` imports Parse
 
 There is a one-line check that the job is finished:
 
@@ -246,7 +252,9 @@ It should print `src/services/parse.js` and nothing else. If a component still s
 
 It is not quite the whole story. `Home` never imports Parse and still calls `membership.get("list").get("owner")?.get("username")`, because `App` hands it Parse objects. The to-dos do not have this problem: `toTodo` turns each one into a plain `{ id, text, done, canWrite }` before any component sees it. Doing the same for lists, a `toList` in `listService.js`, is the natural next step, and the one to take when a component needs to know *why* a field might be missing.
 
-## The payoff is a single place to change when the backend does
+## Changing backends
+
+### The payoff is a single place to change when the backend does
 
 If Back4App doubles its prices and your group moves to another backend, which files change? Before: every component. After: the files in `services/`. The components ask for `loadTodos(list)` and get an array of plain objects; they do not care who answered.
 
