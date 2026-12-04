@@ -2,7 +2,9 @@
 
 Up to now, every component that had data simply had it. This note is about what happens to a component when its data lives somewhere else — on the far side of a network, fifty milliseconds away on a good day and several seconds from a bad train connection — and the answer is not "it waits", because components cannot wait. It renders anyway, and you have to decide what it renders.
 
-## The synchronous case hid the pattern
+## Three states
+
+### The synchronous case hid the pattern
 
 Here is how the to-do list loaded its data when the data was in `localStorage`:
 
@@ -16,7 +18,7 @@ Reading the data and having the data happen at the same instant. There is no in-
 
 This is a special case, and it is the only one you have met so far. It stops being available the moment the data is on a server. `fetchTodos()` cannot be a `useState` initializer, because it does not return to-dos — it returns a promise, and React would put the promise in your state.
 
-## A fetch has three states, and your component has to render all three
+### A fetch has three states, and your component has to render all three
 
 The initial state can now only be "nothing yet", and the data has to arrive later, which is why it arrives through an effect. And the arrival itself has to become state, because the component needs to render differently before and after it:
 
@@ -55,13 +57,15 @@ function ToDoList() {
 
 The rendering itself is nothing new — it is the early-return form of [conditional rendering](Conditional-Rendering.md), which is why that note showed you three shapes and said the `if` was the one for whole-screen decisions. This is the screen it meant.
 
-## `failed` is not the optional one
+## Failed and empty
+
+### `failed` is not the optional one
 
 It is the one people leave out, because during development the server is on your own machine and it never fails.
 
 Without it, a dead network looks exactly like an empty list. The user retries nothing, because as far as they can see nothing went wrong. A `catch` that only writes to the console is a bug with a comforting shape: you see the error while developing, and your users never do.
 
-## The fourth state, and the bug it explains
+### The fourth state, `empty`, impersonates `loading` when `loading` is missing
 
 A `ready` list can still have nothing in it, and *"you have no to-dos"* is a real screen that a real app needs. It is often the nicest screen in the app — the one that tells a new user what to do first.
 
@@ -84,7 +88,9 @@ When the data moved to a server, no loading state was added — so **the empty s
 
 This is the general shape of the mistake: when a state is missing, some other state takes its place, and it is usually the one that looks most like success.
 
-## What you render in each state is a design decision
+## What to render
+
+### What you render in each state is a design decision
 
 `<p>Loading…</p>` is honest and takes a minute. A spinner is a rotating element in CSS, and there is nothing React-specific about it. Better than either, when you know the shape of what is coming, are **skeleton rows** — grey blocks the size of the real to-dos — because the layout does not jump when the data lands.
 
@@ -92,7 +98,7 @@ A spinner has a failure mode of its own: if the data usually arrives in 200ms, i
 
 And for `failed`, the word "Retry" on a button is worth more than any amount of apology in the message. An error the user can do something about is a smaller error.
 
-## You are going to write this again, and again
+### You are going to write this again, and again
 
 Every screen that fetches needs these states, which means the same pair of `useState` calls in every component that talks to the backend. Duplication that shows up in every component of a certain kind is usually telling you something, and later in the course we come back and do something about this one.
 
