@@ -2,7 +2,9 @@
 
 In React, data flows one way: down, through props. A component can only see what its parent hands it. Usually that is a strength, because you can always find where a value comes from by walking up the tree. But some values are needed everywhere: who is logged in, the language, the color theme. Passing those by hand through every layer gets tedious. A *context* lets a component deep in the tree read a value straight from a component far above it, without the layers in between carrying it.
 
-## A shared list should say who added each to-do
+## Prop drilling
+
+### A shared list should say who added each to-do
 
 Once a list is shared, two people add to-dos to it, and you want to see which ones are yours. Suppose we extend `todo-26` so that each to-do remembers its author, and `ToDoItem` shows "you" next to your own:
 
@@ -13,7 +15,7 @@ Once a list is shared, two people add to-dos to it, and you want to see which on
 
 (How the author gets saved is in the [appendix](#appendix-saving-the-author).) The line needs `user`, and `user` lives in a `useState` in `App`, three levels up.
 
-## Props get the user there, through two components that never use it
+### Props get the user there, through two components that never use it
 
 The path from `App` to a to-do is `App → ListPage → ToDoList → ToDoItem`. With props only, every component on that path has to take `user` and pass it on:
 
@@ -41,11 +43,13 @@ export default function ToDoItem({ elem, user, onDelete, onChange }) {
 
 `ListPage` and `ToDoList` do nothing with `user` except hand it on. This is called *prop drilling*. With one value and three levels it is bearable. Add the language, the theme and a second deep component that needs the user, and every signature in the app fills up with props that are only passing through. Every one of them is a place to forget one.
 
-## A context is a value that any component below its provider can read
+## Context
+
+### A context is a value that any component below its provider can read
 
 A context has three parts: you create it once, a provider high in the tree puts a value in it, and any component below reads the value with `useContext`.
 
-### `createContext` makes the box, in a file of its own
+#### `createContext` makes the box, in a file of its own
 
 ```jsx
 // src/UserContext.js
@@ -56,7 +60,7 @@ export const UserContext = createContext(null);
 
 The argument (`null`) is the default. A component gets it if it reads the context without any provider above it.
 
-### The provider puts the value in, once, in `App`
+#### The provider puts the value in, once, in `App`
 
 ```jsx
 // App.jsx
@@ -74,7 +78,7 @@ return (
 
 Everything inside `<UserContext value={user}>`, however deep, can now read `user`. Older code, and most tutorials, write `<UserContext.Provider value={user}>`. It means the same thing; React 19 lets you drop the `.Provider`.
 
-### `useContext` takes it out, only where it is needed
+#### `useContext` takes it out, only where it is needed
 
 ```jsx
 // ToDoItem.jsx
@@ -89,13 +93,15 @@ export default function ToDoItem({ elem, onDelete, onChange }) {
 
 `ListPage` and `ToDoList` are back to how they were: they don't mention `user` at all.
 
-## When the user changes, every component that reads the context draws again
+### When the user changes, every component that reads the context draws again
 
 The provider's value is `user`, the state in `App`. When somebody logs out, `setUser(null)` draws `App` again, the provider gets a new value, and React draws again every component that called `useContext(UserContext)`, wherever it sits.
 
 This is the difference from calling `Parse.User.current()` inside `ToDoItem`. That call would also give you the user, but React does not know it happened. Logging in or out would change what it returns without drawing anything, the same trap as in [Protecting Routes](../Routing/Protecting-Routes.md). A context carries *React state*, so changing it draws the screen again.
 
-## A context is dependency injection that React observes
+## Dependency injection
+
+### A context is dependency injection that React observes
 
 ![The same chain with a context. App owns user and provides it with <UserContext value={user}>; ListPage and ToDoList know nothing of user; an arrow goes straight from the provider to ToDoItem, which reads user with useContext(UserContext) and is drawn again when it changes](../images/context-user.svg)
 
@@ -121,7 +127,7 @@ The logout button changes the state in `App`, and every reader of the context dr
 
 So the precise name is long, but it says everything: a context is **state that is global within its subtree**. Every component in the subtree can read it and, if the provider hands down the setter, change it, and React draws the readers again when it does.
 
-## A custom hook hides the context behind one name
+### A custom hook hides the context behind one name
 
 Each reader has to import both `useContext` and `UserContext`. A [custom hook](Custom-Hooks.md) folds the two into one line, and it is the one place to fix if the context ever changes:
 
@@ -143,7 +149,9 @@ const user = useCurrentUser();
 
 Libraries you already use work this way. `useParams()` from React Router reads a context that `<BrowserRouter>` in `main.jsx` provides. That is how `ListPage` knows the `listId` without `App` passing it down.
 
-## Use context for values the whole app needs, and props for everything else
+## When to use it
+
+### Use context for values the whole app needs, and props for everything else
 
 Context fits a value that many components at different depths need and that rarely changes: the logged-in user, the language, the theme, the router. It does not fit `todos`, which belong to one `ToDoList`. Props are still the default, for three reasons:
 
@@ -153,7 +161,7 @@ Context fits a value that many components at different depths need and that rare
 
 If only one or two levels sit between the owner and the reader, pass the prop.
 
-## Context works around a limit of React: data only flows down
+### Context works around a limit of React: data only flows down
 
 React's model is that the screen is a function of the state, the state lives in components, and data travels down through props. Context is an escape from the last part. It is one of several: [`useRef`](The-useRef-Hook.md) escapes "every change draws again", and [`useEffect`](The-useEffect-Hook.md) escapes "drawing does nothing else". Each one exists because something did not fit the model, and each one makes the code a bit harder to follow, so reach for it only when the plain way hurts.
 
@@ -175,6 +183,8 @@ React's model is that the screen is a function of the state, the state lives in 
 - [`useContext`](https://react.dev/reference/react/useContext), react.dev reference
 
 ## Appendix: saving the author
+
+### The author is a pointer to the user, set when the to-do is created
 
 The author is a pointer to the user, set when the to-do is created, and read back in `toTodo`:
 
