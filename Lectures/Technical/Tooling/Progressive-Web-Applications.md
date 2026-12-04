@@ -78,6 +78,10 @@ This is the step to insist on even when an agent writes the manifest for you: th
 
 The icon lands on the home screen, and tapping it opens the app with no address bar. Your data is all there: the installed app talks to the same backend, in the same way, as the browser tab did.
 
+### The icon in the browser tab is not the app icon
+
+- **The favicon is not the app icon.** The small icon in the browser tab comes from `<link rel="icon">` in `index.html`. Vite's starter template puts its own logo there, which is why so many student apps show a purple lightning bolt. Replace it with your app's icon.
+
 ## Life without a browser
 
 ### Without a browser around it, your app has to take over six of the browser's jobs
@@ -128,12 +132,6 @@ Open the installed app in airplane mode, and you get the browser's "you are offl
 A **service worker** is a script the browser runs in the background, between your app and the network. It can keep copies of the app's files, so that the app at least starts without a connection.
 
 Even then, the app would start and show **no data**: your data lives on the backend, and the backend is on the network too. The app would be in the `failed` state from [The Three States of Remote Data](../React/The-Three-States-of-Remote-Data.md), and it had better say so. Real offline support (saving changes locally and sending them later) is a large piece of work, and not what your projects need. An installable app that needs a connection is already a big step up from a browser tab.
-
-## Notes
-
-### The icon in the browser tab is not the app icon
-
-- **The favicon is not the app icon.** The small icon in the browser tab comes from `<link rel="icon">` in `index.html`. Vite's starter template puts its own logo there, which is why so many student apps show a purple lightning bolt. Replace it with your app's icon.
 
 ## Exam Questions
 
