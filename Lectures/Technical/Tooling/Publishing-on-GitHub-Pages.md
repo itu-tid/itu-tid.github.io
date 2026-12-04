@@ -2,7 +2,9 @@
 
 Until today the app has lived on `localhost:5173`, on your laptop, where nobody else can reach it. This note puts it on the internet, at an address anyone can open on their phone. It takes a few minutes, and you do it once; after that, publishing again is one command.
 
-## The built app is a folder of plain files
+## The build
+
+### The built app is a folder of plain files
 
 `npm run dev` is for working: it rebuilds on every save. What you publish is the result of
 
@@ -14,11 +16,13 @@ which writes a folder `dist/`: an `index.html`, and next to it the JavaScript an
 
 No server code at all. Your backend is Parse, and it has been on the internet since week 4; only the frontend was on your laptop. So anything that can hand out files can host the app. `npm run preview` serves `dist/` locally, if you want to see the built version first.
 
-## GitHub Pages hands out those files, from your repository, for free
+## GitHub Pages
 
-Every public repository can have a site at `https://<owner>.github.io/<repo>/`. For your team, `<owner>` is the organisation. A free organisation gets Pages for **public** repositories only; a private one has its Pages settings greyed out.
+### GitHub Pages hands out those files, from your repository, for free
 
-## Vite has to know the app does not live at the root
+Every public repository can have a site at `https://<owner>.github.io/<repo>/`. For your team, `<owner>` is the organization. A free organization gets Pages for **public** repositories only; a private one has its Pages settings grayed out.
+
+### Vite has to know the app does not live at the root
 
 The address ends in `/<repo>/`, not in `/`. By default Vite writes `/assets/index-….js` into `index.html`, and on GitHub Pages that path is wrong: the page loads, finds none of its scripts, and stays blank. Tell Vite, in `vite.config.js`:
 
@@ -31,7 +35,7 @@ export default defineConfig({
 
 The dev server moves with it: from now on it is `localhost:5173/<repo>/`.
 
-## `gh-pages` publishes `dist/` to a branch of its own
+### `gh-pages` publishes `dist/` to a branch of its own
 
 Install the small tool that does the copying, as a development dependency:
 
@@ -51,17 +55,21 @@ and run it:
 npm run deploy
 ```
 
-It builds, then pushes the contents of `dist/` to a branch called `gh-pages`, separate from your code. The first time, tell GitHub to serve that branch, in the **repository's** settings (the organisation has a *Settings* tab and a *Pages* page too, but that one is only about domains): **Settings → Pages → Build and deployment → Deploy from a branch → `gh-pages`, `/ (root)`**. The first deployment takes a minute or two; the Pages settings show the address when it is live.
+It builds, then pushes the contents of `dist/` to a branch called `gh-pages`, separate from your code. The first time, tell GitHub to serve that branch, in the **repository's** settings (the organization has a *Settings* tab and a *Pages* page too, but that one is only about domains): **Settings → Pages → Build and deployment → Deploy from a branch → `gh-pages`, `/ (root)`**. The first deployment takes a minute or two; the Pages settings show the address when it is live.
 
 From then on, every change goes out with `npm run deploy`.
 
-## The Parse keys travel with the build, and that is fine
+## The Parse keys
+
+### The Parse keys travel with the build, and that is fine
 
 `.env.local` is git-ignored, so the keys are not in your repository. But the build reads them, and bakes them into the JavaScript it publishes. That is not a leak: the same keys were already in the browser of everybody who opened your app, as the `curl` in [Authentication and Authorization](../Backend/Authorization-and-ACL-in-Parse.md) showed. What protects your data is the ACLs and the class-level permissions, not the keys.
 
 It does mean the build has to run where `.env.local` is, which is on your laptop. A teammate who deploys needs their own copy.
 
 ## Open it on your phone
+
+### On the phone, the app shows the same data, because it talks to the same backend
 
 Log in, and your lists are there: same backend, same data, a different device. From now on two people testing sharing can be two people, on two phones, and not two windows on one laptop.
 
