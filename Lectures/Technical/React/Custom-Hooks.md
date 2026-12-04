@@ -8,7 +8,9 @@ A component, a service and a custom hook are such cells. A row that calls `onRem
 
 [The Three States of Remote Data](The-Three-States-of-Remote-Data.md) ended with a promise: every screen that fetches needs the same `useState` pair and the same `useEffect`, and "later in the course we come back and do something about this one." This is that note.
 
-## A custom hook is the third way to pull out a part and give it a name
+## Parts and names
+
+### A custom hook is the third way to pull out a part and give it a name
 
 You have done this twice already. Each time, you found a part of a component that did its own job, moved it out, gave it a name, and hid a decision behind that name:
 
@@ -20,29 +22,29 @@ You have done this twice already. Each time, you found a part of a component tha
 
 The principle is the same in all three, and older than React.
 
-### Decomposition: cut the whole into parts you can name
+#### Decomposition: cut the whole into parts you can name
 
 Each part does one job and has a name in a word or two: `MyListRow`, `listService`, `useList`. The whole then reads as its names: `Home` is two headings, two kinds of row and a form.
 
-### Encapsulation: each part hides a decision
+#### Encapsulation: each part hides a decision
 
 `listService` hides that the data comes from Parse. `useList` hides how the page keeps track of loading, the result and the error. Nothing outside depends on what is hidden.
 
-### Cut where a decision is likely to change
+#### Cut where a decision is likely to change
 
 Parnas, 1972: put each decision that may change inside one part. When it changes (Parse for another backend, polling for push), only that part changes.
 
-### The cut buys reading first, changing second, reuse last
+#### The cut buys reading first, changing second, reuse last
 
 - **Reading:** a part makes sense without the rest.
 - **Changing:** one decision, one place.
 - **Reuse:** a bonus. Most parts are worth it even when used once.
 
-### Every part costs a name and a jump
+#### Every part costs a name and a jump
 
 Too few parts, and one component does everything. Too many, and following one click means opening five files.
 
-### Three questions decide every cut
+#### Three questions decide every cut
 
 1. **Can you name it?** If not, it is not one thing yet.
 2. **What does it hide?** If nothing, it is only indirection.
@@ -50,7 +52,9 @@ Too few parts, and one component does everything. Too many, and following one cl
 
 Custom hooks are how React applies this to state. Another framework names the third row differently; the questions stay the same.
 
-## Every page that loads something repeats the same lines
+## The repeated loader
+
+### Every page that loads something repeats the same lines
 
 Here is `ListPage` from todo-26, once its query has moved into `loadList(listId)` in a service, as in the week 8 exercise:
 
@@ -86,7 +90,7 @@ The home page that loads your lists has the same three `useState` calls, the sam
 
 The service layer could not remove this duplication, because it is not about talking to Parse. It is about **React state**: something is loading, then it is there or it failed. Moving state out of a component needs a hook.
 
-## A custom hook is a function whose name starts with `use`, that calls other hooks, and that follows the rules of hooks
+### A custom hook is a function whose name starts with `use`, that calls other hooks, and that follows the rules of hooks
 
 There is no API to register it and nothing to import from React to make one. But because it calls hooks, the [rules of hooks](Hooks.md#the-rules-top-level-always-unconditionally) from week 1 apply to it, on both sides:
 
@@ -138,7 +142,7 @@ export default function ListPage() {
 The `use` prefix is not decoration. It is how the rules-of-hooks linter knows that this function calls hooks, so it checks both sides. Name it `getList` and the linter goes quiet, but the rules still apply, and breaking them still breaks your component.
 
 
-## Passing the loader as a function turns `useList` into one hook for every page
+### Passing the loader as a function turns `useList` into one hook for every page
 
 `useList` still has one thing hard-coded: it calls `loadList`. The home page that loads your lists would need a `useMyLists`, a profile page a `useProfile`, and each would be the same twenty lines with a different service call in the middle.
 
@@ -201,7 +205,9 @@ export default function Home() {
 
 A hook has two jobs, and reuse is only one of them. The other is that the page reads as what it is about. `useList` already did the second; `useLoadingFromDB` adds the first. If the general one reads too abstract to you, stay with the specific ones: that is a fine choice.
 
-## A hook gets a function to call later, not the result of calling it now
+## Passing functions
+
+### A hook gets a function to call later, not the result of calling it now
 
 `useLoadingFromDB` does not want the list. It wants a way to *get* the list, which it calls when it decides to: after the first render, and again when the id changes. So the page hands it a function, and there are three ways to write that:
 
@@ -226,13 +232,15 @@ The last one runs the query on every render, and hands the hook a Promise where 
 
 `loadCurrentList` without parentheses means *this function*; with them, *call it now*. JavaScript lets you skip the `() =>` only for functions that take no parameters, which is why `loadMyLists` in `Home` needs no wrapper. You will meet the same idea again in the next note: a setter given a function instead of a value.
 
-## A hook returns data, never JSX
+## What belongs in a hook
+
+### A hook returns data, never JSX
 
 A custom hook returns values (state, and functions that change it), never JSX. `useList` does not know whether the list ends up in a `<ul>`, a MUI `Card`, or a count in the navigation bar; `ListPage` decides. That keeps the hook usable by any screen, the same way a service is usable by any hook.
 
 When a hook starts returning `<p>Loading…</p>`, it has turned into a component with an odd name. Turn it into a component.
 
-## A polling timer belongs in a hook, because its cleanup is easy to forget
+### A polling timer belongs in a hook, because its cleanup is easy to forget
 
 [Efficient Communication](../Backend/Efficient-Communication-with-the-Backend.md#polling-asks-again-every-few-seconds-and-is-usually-enough) shows how to reload data every few seconds with `setInterval`, and why the interval must be cleared when the component goes away. Forgetting that cleanup is exactly the kind of mistake a hook prevents. The first version is short:
 
