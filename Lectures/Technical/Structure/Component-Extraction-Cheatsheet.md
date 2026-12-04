@@ -2,7 +2,9 @@
 
 One page, for when you are reviewing a pull request, your own or a teammate's. The reasoning behind it is in [Finding the Components](Finding-the-Components.md), [Pulling Out the Service Layer](Pulling-Out-the-Service-Layer.md) and [Code Organization](Code-Organization.md); the examples are all from `todo-26`.
 
-## Every pull request is judged against the same five questions
+## The review
+
+### Every pull request is judged against the same five questions
 
 From this week on, this is the review checklist. Before you approve a pull request, you should be able to answer *yes* to all five:
 
@@ -14,7 +16,9 @@ From this week on, this is the review checklist. Before you approve a pull reque
 
 *State where it belongs* gets its full answer in week 13, with lifting state up, in [Extracting Components and Where the State Goes](../React/Extracting-Components-and-Where-the-State-Goes.md). Until then: if two components need the same state, it lives in their closest common parent.
 
-## Extract a block when it repeats, or when you can name it and the page reads better without it
+## When to extract
+
+### Extract a block when it repeats, or when you can name it and the page reads better without it
 
 ```
 Is this JSX the same thing, drawn more than once?
@@ -28,7 +32,7 @@ Is this JSX the same thing, drawn more than once?
 
 When unsure, leave it. Extracting later takes five minutes; a component nobody needed stays forever.
 
-## Four tests catch most bad extractions
+### Four tests catch most bad extractions
 
 | Test | Ask | In todo-26 |
 |---|---|---|
@@ -37,7 +41,9 @@ When unsure, leave it. Extracting later takes five minutes; a component nobody n
 | **Repeat** | Is it drawn more than once? | `MyListRow`, once per list |
 | **Level** | Is everything in the parent at the same level of abstraction? | `Home` after: headings, rows, a form; no `.get("owner")` |
 
-## An extraction moves JSX, and whatever it used from outside becomes a prop
+## How to extract
+
+### An extraction moves JSX, and whatever it used from outside becomes a prop
 
 1. **Cut** the block of JSX out of the parent.
 2. **List** everything it used and did not define itself: variables from a `map`, the parent's props, handlers. Each one becomes a prop.
@@ -60,11 +66,13 @@ When unsure, leave it. Extracting later takes five minutes; a component nobody n
 ))}
 ```
 
-## Make it work first, then make it read well, and expect several passes
+### Make it work first, then make it read well, and expect several passes
 
 Nobody writes simple code on the first try. Get the feature working, then refactor it while the behavior stays the same, and expect to go around more than once: each extraction makes the next one visible. A pull request that only refactors is a normal pull request.
 
-## The same mistakes show up in every review
+## Common mistakes
+
+### The same mistakes show up in every review
 
 | Mistake                                                        | Why it hurts                                                                 | Instead                                                                                                                       |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
