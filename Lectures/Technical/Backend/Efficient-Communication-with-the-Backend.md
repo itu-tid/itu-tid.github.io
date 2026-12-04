@@ -101,7 +101,7 @@ for (let todo of todos) {
 
 ### 5. A page polls every ten seconds with `setInterval` in a `useEffect`, without a cleanup function. What happens after the user has opened and left that page five times?
 
-## Appendix: in Parse
+## Appendix: fewer, smaller requests in Parse
 
 ### `include` brings the object a pointer points at in the same request
 
