@@ -73,17 +73,13 @@ It does mean the build has to run where `.env.local` is, which is on your laptop
 
 Log in, and your lists are there: same backend, same data, a different device. From now on two people testing sharing can be two people, on two phones, and not two windows on one laptop.
 
-> **In [todo-26](https://github.com/itu-tid/todo-26):** `git checkout week-06-deploy` ([browse it](https://github.com/itu-tid/todo-26/tree/week-06-deploy)). Look at `base` in `vite.config.js`, and the `deploy` script in `package.json`.
-
-Once the app has routes, publishing needs two more things: the router has to know about `/<repo>/` too, and a refresh on any page but the first answers 404. Both are in [Routing in React](../Routing/Routing-in-React.md#going-live-with-routes).
-
-## What came up in the lecture
-
-Things that happened while this was coded live, rather than things that were planned.
-
 ### The database stays where it was; the page on GitHub Pages talks to it
 
 Publishing moves only the frontend. On `localhost`, the app sent its requests to Parse; now the same JavaScript, loaded from `github.io`, sends the same requests to the same server, with the same keys. That is why your lists are there on the phone. It also means the app on your laptop and the published one share one database: what you try out locally, your published users see.
+
+> **In [todo-26](https://github.com/itu-tid/todo-26):** `git checkout week-06-deploy` ([browse it](https://github.com/itu-tid/todo-26/tree/week-06-deploy)). Look at `base` in `vite.config.js`, and the `deploy` script in `package.json`.
+
+Once the app has routes, publishing needs two more things: the router has to know about `/<repo>/` too, and a refresh on any page but the first answers 404. Both are in [Routing in React](../Routing/Routing-in-React.md#going-live-with-routes).
 
 ## Exam Questions
 
