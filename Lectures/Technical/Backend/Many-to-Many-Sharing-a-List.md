@@ -17,7 +17,9 @@ The ACL cannot be that place either. It can let Armin *read* the list, but it is
 
 So the membership gets a row of its own: one that Armin may delete, without being allowed to touch the list. A row also has room for anything you need to *store* about the membership: whether he may edit, an invitation he has to accept first.
 
-## The line becomes a table: the join table `ListMember`
+## The join table
+
+### The line becomes a table: the join table `ListMember`
 
 Create a class whose job is to represent one membership: one row says *this user is on this list*.
 
@@ -51,7 +53,9 @@ You will also meet it as a *junction*, *association* or *mapping* table, named a
 
 Create the class in the dashboard first, the way you created `List`: a `ListMember` class with two Pointer columns, `list` to `List` and `user` to `_User`. Whether the client may create a class by saving to it depends on how your app is set up. Creating it by hand means you never have to find out in front of anybody.
 
-## Ada finds Armin by his exact username, if his row lets her
+## Finding a user
+
+### Ada finds Armin by his exact username, if his row lets her
 
 Sharing needs Armin as a `Parse.User`. The smallest way to get him: one text input where Ada types his username, exactly.
 
@@ -107,7 +111,9 @@ That does not let Armin change or delete Ada's account. The class only says who 
 
 If people in your app need more public than a username (a display name, an avatar), give that part a row of its own: a public `Profile`, pointing at the private `_User`.
 
-## Sharing writes the fact twice: a membership row, and the ACLs
+## Sharing and leaving
+
+### Sharing writes the fact twice: a membership row, and the ACLs
 
 The row is the data: it says Armin is on the list. It has an ACL of its own, which lets **both** of them change it. But a row opens nothing. What lets Armin read the list is still the ACL, on the list *and* on each of its to-dos, because [Parse does not pass an ACL down](Relationships-Between-Object-Classes.md#refactoring-the-schema-the-owner-moves-to-the-list):
 
@@ -136,7 +142,7 @@ export const shareList = async (list, friend) => {
 };
 ```
 
-## Armin's lists and Ada's members are ordinary queries
+### Armin's lists and Ada's members are ordinary queries
 
 The home page asks for two things: the lists I own (`owner` is me), and the lists I am a member of. It says what the screen is for, so a list someone forgot to give an ACL does not turn up on everybody's home page. And leaving is one line, which Armin is allowed to run:
 
@@ -163,7 +169,7 @@ The same shape fits any many-to-many: labels on to-dos would be a `TodoLabel` cl
 > **In [todo-26](https://github.com/itu-tid/todo-26):** `git checkout week-05-sharing` ([browse it](https://github.com/itu-tid/todo-26/tree/week-05-sharing)). Look at `App.jsx`: `handleShare` writes both copies of the fact, the ACLs on the list and its to-dos and the `ListMember` row, in one `saveAll`; `loadLists` asks for my lists and my memberships; `handleLeave` deletes my row. And in `AuthPage.jsx`, sign-up makes the new user's row readable, so others can find it.
 
 
-## Leaving is recorded in the data; access is still decided by the ACL
+### Leaving is recorded in the data; access is still decided by the ACL
 
 Armin has destroyed his membership, and the list is off his screen. But the ACLs on the list and its to-dos still name him, and the server still lets him read them. `ListMember` is data; it opens and closes nothing.
 
@@ -171,17 +177,19 @@ So the same fact now lives in two places: `ListMember` says who is on the list, 
 
 Keeping the two in step needs code with authority over Ada's objects, even when Armin is the one acting. That is the server. An `afterDelete` on `ListMember` that takes Armin out of the ACLs is exactly what [Running Code Server-Side](Running-Code-Server-Side.md) is for. Until then, the client does its best, and you know where the gap is.
 
-## Keeping `owner` next to `ListMember` is a choice you defend
+## Design choices
+
+### Keeping `owner` next to `ListMember` is a choice you defend
 
 Once `ListMember` exists, Ada could be a member of her own list too, and the `owner` pointer would go. Or `owner` stays, because *the one who may delete the list and share it* is a different thing from *a member who reads it*. Both are defensible; which one is right depends on what your users do. One thing tips it: `owner` holds exactly one user, so only one person can ever delete the list. If your app needs several admins, the owner moves into `ListMember`, as a column that says what each member may do. It is exactly the kind of decision the data-model page of your report asks you to explain.
 
-## A join table, not a `Parse.Relation` or an array
+### A join table, not a `Parse.Relation` or an array
 
-### Do not model relationships with `Parse.Relation`
+#### Do not model relationships with `Parse.Relation`
 
 *You will meet `Parse.Relation` in the documentation*, which is Parse's built-in way of doing many-to-many. It is less typing, and it cannot carry any information about the relationship, or have an ACL of its own that lets Armin leave. So we are not going to use it. Knowing that it exists is enough.
 
-### Do not model relationships with arrays
+#### Do not model relationships with arrays
 
 Parse lets you store an array of objects in a field, so a `members` array on the list is tempting. Resist it. An array has no room for information about the relationship. It lives inside the list, so only the list's owner can change it. It has to be rewritten in full to add one element. And it gets slow and awkward as soon as it is not tiny. Pointers for one-to-many, a join table for many-to-many. Those two cover everything you need this semester.
 
