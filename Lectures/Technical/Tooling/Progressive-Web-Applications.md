@@ -4,7 +4,9 @@ Since week 6 your app has a public address, and you can open it on your phone (s
 
 Your projects (meal plans, grocery lists, households, record crates) are things people reach for on their phone, several times a day. This note makes the app installable: an icon on the home screen that opens full-screen, like an app from the store. An app that does this is called a **Progressive Web App** (PWA).
 
-## An installable app is a website that describes itself to the phone
+## What a PWA is
+
+### An installable app is a website that describes itself to the phone
 
 No app store, no Swift or Kotlin, no second codebase. The phone needs three things before it offers to install a website:
 
@@ -14,7 +16,7 @@ No app store, no Swift or Kotlin, no second codebase. The phone needs three thin
 
 That is enough for Chrome on Android and for Safari on iOS. The rest of this note is what those three things mean, and what changes for your app once it runs without a browser around it.
 
-## "Progressive" means each layer is optional
+### "Progressive" means each layer is optional
 
 A PWA is not a different kind of app. It is your website, with layers added on top:
 
@@ -27,13 +29,15 @@ A PWA is not a different kind of app. It is your website, with layers added on t
 
 A browser that does not support a layer still shows the website underneath, so nothing breaks. That is the *progressive* part: you go as far up as your app needs. For your projects, the second row is the one that matters.
 
-## The idea is Apple's, the name is Google's, and the standard belongs to all the browsers
+### The idea is Apple's, the name is Google's, and the standard belongs to all the browsers
 
 When the iPhone launched in 2007, it had no App Store: web apps in Safari were *the* way to build for it, and Safari's "Add to Home Screen" and its `apple-touch-icon` date from then. A year later the App Store opened, and native apps took over.
 
 The idea came back in 2015, when Alex Russell, an engineer on Chrome, and the designer Frances Berriman named it *Progressive Web Apps*, and Google pushed it in Chrome and Android. The pieces it rests on, the manifest and the service worker, are W3C standards, written together by the browser makers. Apple followed slowly: service workers reached Safari in 2018, push notifications for installed web apps only in 2023.
 
-## The manifest tells the phone the app's name, its icon, where it starts, and how it opens
+## Installing
+
+### The manifest tells the phone the app's name, its icon, where it starts, and how it opens
 
 The manifest is a JSON file, served next to your page. todo-26's:
 
@@ -61,20 +65,22 @@ The manifest is a JSON file, served next to your page. todo-26's:
 
 The file's official name is the *Web Application Manifest*, not "PWA manifest". It describes a web app to the operating system, and it predates the term PWA; installing is simply what it is used for most.
 
-## DevTools tells you whether your app is installable, and why not
+### DevTools tells you whether your app is installable, and why not
 
 On your laptop, open the published app in Chrome, then **DevTools → Application → Manifest**. Chrome shows the manifest as it understood it, the icons it found, and under **Installability** anything that stops the app from being installed, with the reason. A wrong path shows up here long before it shows up as "nothing happens" on a phone.
 
 This is the step to insist on even when an agent writes the manifest for you: the agent cannot see whether the phone accepted it.
 
-## On a phone, installing is hidden in the browser's menu
+### On a phone, installing is hidden in the browser's menu
 
 - **Android, Chrome:** the ⋮ menu → **Add to home screen**, then **Install**.
 - **iPhone, Safari** (and other browsers since iOS 16.4): the Share button → **Add to Home Screen**.
 
 The icon lands on the home screen, and tapping it opens the app with no address bar. Your data is all there: the installed app talks to the same backend, in the same way, as the browser tab did.
 
-## Without a browser around it, your app has to take over six of the browser's jobs
+## Life without a browser
+
+### Without a browser around it, your app has to take over six of the browser's jobs
 
 In a tab, the browser does a lot for your app that you never had to think about. Standalone mode takes the browser away, and with it these jobs:
 
@@ -89,11 +95,11 @@ In a tab, the browser does a lot for your app that you never had to think about.
 
 Install your group's app and use it for a day. Every time you reach for a browser button that is not there, write it down: that is your list of things to build.
 
-### Every screen needs a way back, because the phone may not offer one
+#### Every screen needs a way back, because the phone may not offer one
 
 On iOS, an installed web app has no back button. A list page with no link back to the home page is a dead end: the only way out is to close the app. todo-26's `← All lists` link was a nicety in the browser; in the installed app it is the only exit. Android has a system back button, but users of both phones should find the same way out in your interface.
 
-### Data other people change needs a way to reload: pull to refresh, or reload on return
+#### Data other people change needs a way to reload: pull to refresh, or reload on return
 
 If someone else adds an item to a shared list, the installed app does not show it until it loads the list again, and there is no reload button to press.
 
@@ -101,19 +107,21 @@ The usual answer is a gesture users already know from mail and social apps: pull
 
 An even cheaper answer needs no gesture at all: reload when the user comes back to the app. People switch away from an installed app and back all the time, and the moment they return is exactly when the data is most likely to be stale. For a shared grocery list, that alone fixes most of the problem.
 
-### A link worth sharing needs a share button, because there is no address bar to copy it from
+#### A link worth sharing needs a share button, because there is no address bar to copy it from
 
 In a tab, sharing a list means copying the URL. Installed, the URL is invisible. If your app's sharing works through links (an invitation, a recipe, a list), it needs a share button. Phones offer a system share sheet that web apps can open, so the button can hand the link to messages, mail or chat like any native app does.
 
-### Loading and failure are yours to show, because the browser no longer shows them
+#### Loading and failure are yours to show, because the browser no longer shows them
 
 The browser's loading bar and its "can't connect" page belonged to the tab. In the installed app, a slow request is a frozen screen and a failed one is a blank screen, unless your app shows otherwise. This is [The Three States of Remote Data](../React/The-Three-States-of-Remote-Data.md) again, and now no browser covers for a missing state.
 
-### A link to another site is an exit from your app
+#### A link to another site is an exit from your app
 
 A link that leads outside the app's scope opens in a browser, on top of or instead of your app. That is fine for "open the recipe's original page", and surprising for anything the user expected to stay inside. Decide for each outside link whether leaving is what the user wants.
 
-## A service worker is what makes an app work offline, and you can skip it
+## Offline
+
+### A service worker is what makes an app work offline, and you can skip it
 
 Open the installed app in airplane mode, and you get the browser's "you are offline" page: the app's files come from the static host every time, and the host is out of reach.
 
@@ -122,6 +130,8 @@ A **service worker** is a script the browser runs in the background, between you
 Even then, the app would start and show **no data**: your data lives on the backend, and the backend is on the network too. The app would be in the `failed` state from [The Three States of Remote Data](../React/The-Three-States-of-Remote-Data.md), and it had better say so. Real offline support (saving changes locally and sending them later) is a large piece of work, and not what your projects need. An installable app that needs a connection is already a big step up from a browser tab.
 
 ## Notes
+
+### The icon in the browser tab is not the app icon
 
 - **The favicon is not the app icon.** The small icon in the browser tab comes from `<link rel="icon">` in `index.html`. Vite's starter template puts its own logo there, which is why so many student apps show a purple lightning bolt. Replace it with your app's icon.
 
@@ -138,6 +148,8 @@ Even then, the app would start and show **no data**: your data lives on the back
 ### 5. A service worker can make your app start without a network. Why would todo-26 still be of little use offline?
 
 ## Appendix: making todo-26 installable
+
+### One pull request makes todo-26 installable
 
 > **In [todo-26](https://github.com/itu-tid/todo-26):** [pull request #2](https://github.com/itu-tid/todo-26/pull/2), live at <https://itu-tid.github.io/todo-26/>.
 
