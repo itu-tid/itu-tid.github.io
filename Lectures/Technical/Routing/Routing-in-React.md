@@ -1,6 +1,8 @@
 # Routing in React
 
-## One page is getting crowded, and people expect URLs anyway
+## Why routing
+
+### One page is getting crowded, and people expect URLs anyway
 
 Our app shows every list on one page, and it is getting crowded. What people want is a page per list, and they want each page to have its own address:
 
@@ -10,7 +12,7 @@ Our app shows every list on one page, and it is getting crowded. What people wan
 
 The browser still loads one `index.html`. So the app itself has to notice every change of address, and draw the page that belongs to it. That is client-side routing.
 
-## React does not route; a library does
+### React does not route; a library does
 
 React draws components, and has no idea what a URL is. Routing comes from a library that sits between the address bar and your components. When somebody clicks a link or presses *back*, it catches the navigation before the browser can ask the server for a new page, changes the address itself, and tells React which page to draw.
 
@@ -228,13 +230,13 @@ A `page` state variable and conditional rendering would switch pages, and it is 
 - [React Router Declarative Mode](https://reactrouter.com/start/declarative/installation) - the official documentation - note that there's also Data Mode and Framework mode that we didn't talk about
 
 
-### Exam Questions
+## Exam Questions
 
-#### 1. Why does a single-page app need routing in the browser, when a classic website does not?
+### 1. Why does a single-page app need routing in the browser, when a classic website does not?
 
-#### 2. What is the difference between `<Link>` and `<a>` in React Router? What happens to the app's state with each?
+### 2. What is the difference between `<Link>` and `<a>` in React Router? What happens to the app's state with each?
 
-#### 3. Explain what this routing setup does, for the URLs `/`, `/lists/abc`, and `/lists/abc/edit`:
+### 3. Explain what this routing setup does, for the URLs `/`, `/lists/abc`, and `/lists/abc/edit`:
 ```jsx
 <Routes>
   <Route element={<Layout />}>
@@ -245,8 +247,8 @@ A `page` state variable and conditional rendering would switch pages, and it is 
 </Routes>
 ```
 
-#### 4. On `/lists/abc`, how does `ListPage` find out which list to show? And what does it show when the list exists, but is not shared with you?
+### 4. On `/lists/abc`, how does `ListPage` find out which list to show? And what does it show when the list exists, but is not shared with you?
 
-#### 5. How would you read `show` from `/lists/abc?show=open`, and why keep it in the URL rather than in `useState`?
+### 5. How would you read `show` from `/lists/abc?show=open`, and why keep it in the URL rather than in `useState`?
 
-#### 6. Your app is on GitHub Pages. Clicking to `/lists/abc` works; refreshing that page gives a 404. Why, and how do you fix it?
+### 6. Your app is on GitHub Pages. Clicking to `/lists/abc` works; refreshing that page gives a 404. Why, and how do you fix it?
