@@ -4,7 +4,9 @@
 
 <div class="page-break"></div>
 
-## React redraws the screen by calling your component again
+## Rendering
+
+### React redraws the screen by calling your component again
 
 Your component is a function that returns what the screen should look like. React calls it, draws what it returns, and calls it again whenever a setter says something changed:
 
@@ -17,7 +19,9 @@ Your component is a function that returns what the screen should look like. Reac
 
 Every turn of the loop is one call of your function. Between two events that call no setter, the screen, and every handler on it, stays the same render.
 
-## Deleting two to-dos quickly brings the first one back
+## Stale state
+
+### Deleting two to-dos quickly brings the first one back
 
 Here is `handleDelete` from todo-26's `ToDoList`, as it is now:
 
@@ -36,7 +40,7 @@ Only the screen is wrong: A **was** deleted on the server, and a reload shows th
 
 Clicking delete on A starts a request and calls no setter until the answer arrives. Until then the screen is still render 1, and so is the delete button on B, with its handler. The unpredictable part is the network: the two answers can come back in either order.
 
-## Each render sees its own copy of the state
+### Each render sees its own copy of the state
 
 Each of those calls has its own `todos`, and its own `handleDelete`, created during that call:
 
@@ -61,7 +65,9 @@ B's handler was created in render 1, so it never saw render 2.
 
 There are three ways out, each with a cost.
 
-## Fix 1: an updater function 
+## Three fixes
+
+### Fix 1: an updater function computes the new state from the newest one
 
 A react setter accepts either a new value or a function. 
 
@@ -113,7 +119,7 @@ It works because it keeps no list. The value form hands React a finished list, c
 
 The problem is older than React: you **read** a value, **waited**, and **wrote** back something computed from what you read, while someone else changed it. The updater moves the read to the moment of writing.
 
-## Fix 2: a pending state blocks the next click until the answer is in
+### Fix 2: a pending state blocks the next click until the answer is in
 
 Call a setter *before* the `await`, and React renders right away, with the delete buttons disabled:
 
@@ -137,7 +143,7 @@ B cannot be clicked while A is on its way, so no two handlers ever wait at the s
 
 But the delete buttons are not the only ones that write `todos` after an `await`. Delete A, then add D while A is still on its way: the add handler kept A, B, C, and its answer writes back A, B, C, D. A is back. So the pending state has to lock every change to the list, adding and ticking off included, and the user waits for each request before doing anything else. That is the cost.
 
-## Fix 3: update the screen first, then ask the server
+### Fix 3: update the screen first, then ask the server
 
 Swap the two lines. The setter runs at the click, React renders, and A is gone before B can be clicked, so B's handler belongs to render 2 and sees B and C:
 
@@ -155,11 +161,13 @@ async function handleDelete(idToDelete) {
 
 This is an **optimistic update**: show the result before the server confirms it. It is why a "like" button anywhere feels instant. The cost is the failure case: if the server says no, the to-do has to come back, and putting back only that one needs an updater function again.
 
-## If time passes between reading the state and setting it, use an updater function
+### If time passes between reading the state and setting it, use an updater function
 
 Time passes after an `await`, in a timer, and in a callback from a live query. In a click handler with no `await`, nothing can happen in between, and passing the new value is fine.
 
-## A second race: the answer to an old input arrives after the new one
+## Answers out of order
+
+### A second race: the answer to an old input arrives after the new one
 
 The double delete needed two handlers waiting at once. This one needs a component that **stays on screen while its input changes**, and loads something each time it does.
 
@@ -194,7 +202,7 @@ function TodoSearch() {
 
 An updater function would not help here. Nothing is stale in what the handler kept; the answer itself is to a question nobody is asking any more. The flag does not stop the request, which still reaches the server; it only throws the answer away.
 
-## It happens on slow networks, so you find it by reading your code, not by testing it
+### It happens on slow networks, so you find it by reading your code, not by testing it
 
 The double delete needs only one thing: the second click before the first answer. On your laptop, on fast wifi, an answer takes a tenth of a second, and you will never see it. On a phone on a train, an answer takes two seconds, and a user tidying a list taps three deletes in a row. Then it happens, to somebody else, and not while you are testing.
 
