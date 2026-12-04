@@ -533,7 +533,7 @@ The same magic maps it onto a table you never created. That is the deal Parse of
 
 ### A word about the exam
 
-Said in the room, and repeated here for whoever was not: `useState` and `useEffect` are the floor. There is nothing more basic in React than those two. `useEffect(..., [])` meaning *run once, when the component first appears* is the kind of thing you will be asked to explain, and not being able to is the sort of gap that fails an exam by itself. If the empty array is still mysterious, go back to [The useEffect Hook](../React/The-useEffect-Hook.md) before next week.
+Said in the room, and repeated here for whoever was not: `useState` and `useEffect` are the floor. There is nothing more basic in React than those two. `useEffect(..., [])` meaning *run once, when the component first appears* is the kind of thing you will be asked to explain, and not being able to is the sort of gap that fails an exam by itself. If the empty array is still mysterious, go back to [useEffect and localStorage](../React/The-useEffect-Hook.md) before next week.
 
 ### "API" turned out to mean four different things
 

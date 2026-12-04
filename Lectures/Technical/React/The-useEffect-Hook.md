@@ -1,4 +1,4 @@
-# The useEffect Hook
+# useEffect and localStorage
 
 ## A pure function does not reach outside itself, in either direction
 

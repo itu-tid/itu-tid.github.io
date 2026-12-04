@@ -20,7 +20,7 @@ Code: [`week-02`](https://github.com/itu-tid/todo-26/tree/week-02)
 - [Component State](Lectures/Technical/React/Component-State.md)
 - [Forms and Controlled Components](Lectures/Technical/React/Forms-and-Controlled-Components.md)
 - [Conditional Rendering](Lectures/Technical/React/Conditional-Rendering.md)
-- [The useEffect Hook](Lectures/Technical/React/The-useEffect-Hook.md)
+- [useEffect and localStorage](Lectures/Technical/React/The-useEffect-Hook.md)
 
 ## Part II · Moving the data to a server
 
