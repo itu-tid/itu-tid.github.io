@@ -7,7 +7,9 @@ Two words that sound alike and mean different things, which is why they belong i
 
 Here is where we are going. Ada and Armin both use your to-do app. By the end of this note, each of them logs in, and Armin cannot see Ada's to-dos, not even by skipping your app and talking to the server directly. The first half gives your app accounts (authentication); the second half stops those accounts from reading each other's data (authorization).
 
-## Parse gives you accounts, login and the current user without your writing any of it
+## Accounts
+
+Parse gives you accounts, login and the current user without your writing any of it.
 
 ### On the backend, there's a separate class for user accounts
 
@@ -18,7 +20,7 @@ Here is where we are going. Ada and Armin both use your to-do app. By the end of
 
 The Javascript Parse SDK helps you manage user accounts and track the logged in user. 
 
-### Signing up and logging in
+### The auth page is two small forms around those two calls
 
 ```jsx
 import { useState } from 'react';
@@ -85,7 +87,7 @@ What happens:
 - `Parse.User.logIn()` logs in an existing one
 - Both of them manage the session for you
 
-### Information about whether the user is authenticated has to be kept as state the App level not in the authentication component
+### Whether the user is logged in is state, and it belongs in `App`, not in the login form
 
 Thus
 - we declare a state
@@ -113,7 +115,7 @@ function App() {
 
 
 
-### Logging out
+### Logging out is one call, `Parse.User.logOut()`
 
 - the Parse API is offering us `Parse.User.logOut()`
 - we add a button
@@ -150,7 +152,7 @@ if (currentUser) {
 
 This is why `useState(Parse.User.current())` above is safe as a `useState` initializer while `fetchTodos()` was not: `current()` reads from `localStorage` and is synchronous. No network, no waiting, no third state.
 
-## A session token tells the server it is you, so whoever has it is you
+## Session tokens
 
 ### After you log in, a session token in your localStorage identifies you: the same sessionToken you can find in the backend database
 
@@ -182,7 +184,9 @@ The app id and the JavaScript key say **which application** is calling, and ever
 - Copy token out of this browser into another one, and the server cannot tell the difference. 
 - This is called **session hijacking**, and it is why `logOut()` does not merely delete the token from your browser: it destroys the session **on the server too**. 
 
-## The API keys are public, so the protection has to be attached to the user
+## Public keys
+
+### The API keys are public, so the protection has to be attached to the user
 
 [Last week](Backends-Low-Code-Backends-and-the-Parse-Platform.md) we saw the app id and the JavaScript key written in plain text in every request your app sends. Anybody who opens your app can read them, and no setting changes that. What the server *can* tell apart is the user, through the session token above. Everything from here on hangs off that.
 
@@ -202,15 +206,15 @@ Use access control in such a way that even with the keys, no harm can be done. W
 2. **Class level** — who can touch *this table* at all (class-level permissions)
 3. **Schema level** — who can create *new tables* (client class creation)
 
-## An ACL says who may read and write one object
+## Access control lists
 
-### See the problem first
+### Without ACLs, every user sees every to-do
 
 Open the app in two windows side by side: a normal one and an incognito one. Their local storage is separate, so you can be logged in as two different users at once. Log in as Ada on the left, as Armin on the right.
 
 Ada creates a to-do. Refresh Armin's window: **Armin can see it!** Every user sees every to-do, because nothing in the database says whose it is or who may read it.
 
-### The fix: an ACL on every object
+### An ACL on an object says who may read and write it
 
 An **Access Control List** is attached to one object, and says who may do what to it. They allow you to set **fine-grained permissions** for every row in your table. Usually they are **created at the same time** as the object.
 
@@ -325,7 +329,7 @@ Then the component uses it. A disabled checkbox still shows whether Ada has done
 
 This is for the interface only. The client is running on Armin's computer, and nothing stops him from sending the request anyway, with `curl` or with the dev tools. What refuses it is still the ACL on the server. `canWrite` does not protect anything; it only stops the app from offering something it cannot do. (It also ignores roles. If your app puts roles in ACLs, `canWrite` has to check those too.)
 
-### Sharing with another user
+### Sharing an object means adding a user to its ACL
 
 ```js
 const acl = new Parse.ACL(currentUser); // owner has full access
@@ -337,7 +341,7 @@ acl.setWriteAccess(otherUser, true);    // other user can write
 
 Sharing a whole list, rather than one object, also needs the database to *know* who it is shared with, which an ACL cannot tell you: [Many-to-many: sharing a list](Many-to-Many-Sharing-a-List.md).
 
-## Class-level permissions say who may touch a whole class
+## Class-level permissions
 
 
 ### Our login page protects nothing: anyone can skip the app and talk to the server directly
@@ -377,7 +381,7 @@ Read and Write are each a group of finer privileges. The gear icon in the top ri
 - Read = **Get** (one object, by its id) + **Find** (queries) + **Count**
 - Write = **Create** + **Update** + **Delete**
 
-### Try it: only logged-in users may create to-dos
+### Only logged-in users should create to-dos
 
 Somebody without an account has no business creating to-dos. In the dashboard:
 
@@ -394,7 +398,7 @@ One toggle, and one layer of the lecture becomes visible. Class level says who m
 
 
 
-### The exception: `_User`
+### `_User` is the exception: it must keep Create public
 
 Every other class tightens. One class cannot: **`_User` must keep Create public**, because signing up *is* creating a user, and the person signing up is by definition not logged in yet.
 
@@ -411,13 +415,17 @@ Class level says who may knock; the ACL says which rows open. For `_User`, that 
 
 <!-- Preventing abuse of the public Create on _User (email confirmation etc.): staff note in Running-Code-Server-Side.md, for the Cloud Code lecture. -->
 
-## Restricting class creation stops the client from inventing tables
+## Class creation
+
+### Turn off client class creation, so the client cannot invent tables
 
 Surely, not all users should be allowed to create classes either!
 
 Under `App Settings > Server Settings > Client Class Creation` you can specify if you expect users to be allowed to create new classes in your database. Very handy in week one, when saving to a class that does not exist yet simply creates it. Very dangerous in production, where anyone with your keys can do the same. Turn it off.
 
-## The three layers combine
+## Combining the layers
+
+### The three layers work together, and most classes should not be public
 
 The methods above should be combined together to strengthen the DB access for your application.
 
@@ -425,11 +433,15 @@ The methods above should be combined together to strengthen the DB access for yo
 
 Most classes should not be public. When some data really should be readable by everyone, like Ada's to-dos above, make that a decision per object, with an ACL, rather than a default for the whole class. And data that never changes, like a list of countries, may not need a class at all: it can live in the app's code.
 
-## An ACL cannot make one field public and another private
+## Field-level permissions
+
+### An ACL cannot make one field public and another private
 
 An ACL covers a whole object, so it cannot make one field public and another private. When you need that — a to-do whose text is shared but whose time-tracking is not — the data has to be split across two classes. How, and why it works, is in [Field-Level Permissions, and the Two-Table Workaround](Field-Level-Permissions.md), for when your project needs it.
 
-## A role names a group of users you can reuse in many ACLs
+## Roles
+
+### A role names a group of users you can reuse in many ACLs
 
 If your design has **named groups of users that are reused** across many objects — a family, a team, the moderators — look up **roles**: a role is an object that holds users, and you can put a role into an ACL instead of listing the users one by one. For one-off sharing with a person or two, putting them in the ACL directly is simpler.
 
@@ -455,7 +467,7 @@ await item.save();
 The payoff comes later. When Ada adds her sister to the role, her sister can see every to-do with `family` in its ACL at once, and not a single ACL has to change :)
 
 
-### Two types of roles
+### Roles are made either by the app's admins or by its users
 
 **Application-level roles** (Moderators, Admins, Premium Users)
 

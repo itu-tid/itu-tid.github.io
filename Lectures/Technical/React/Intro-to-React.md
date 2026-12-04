@@ -4,7 +4,7 @@ React is a JavaScript **library** for building interactive **single page applica
 
 We build a to-do list as we go. Each section below is the smallest step that makes the previous step's problem go away, so the page reads in the order the app needs — and each one opens by saying what the app does at that point.
 
-## React is a component-based UI library
+## Components
 
 ### Everything in React is a component
 
@@ -29,13 +29,13 @@ export default function TodoList() {
 
 A plain JavaScript function, returning something that looks like HTML. The name is capitalised — React uses that to tell your components apart from built-in tags like `<ul>`, so `todoList` would not work.
 
-## JSX is a combination of JS and HTML
+## JSX
 
 **The app now.** The same heading, wrapped in a little markup — and the first surprise, because that markup is not quite HTML.
 
 JSX is acronym for JavaScript + XML
 
-### A syntax extension for JavaScript
+### JSX is a combination of JS and HTML: markup written inside JavaScript
 
 It lets you describe a UI declaratively, inside the language itself, rather than in a separate template file.
 
@@ -83,12 +83,12 @@ return (
 
 Two [minor exceptions](https://react.dev/learn/writing-markup-with-jsx#3-camelcase-salls-most-of-the-things) from this rule.
 
-## Interpolating JS in JSX
+## JavaScript inside JSX
 
 **The app now.** The heading counts: *My To-Do (3)*. The number has to come from JavaScript, and it has to land inside the markup.
 
 Curly brackets to escape JS inside JSX can be used in three ways
-### Inside text
+### Curly braces put a JavaScript value into text
 
 ```js
 return (
@@ -99,7 +99,7 @@ return (
 );
 ```
 
-### As an attribute value
+### Curly braces replace the quotes around an attribute value
 ```js
 return (
   <img
@@ -110,7 +110,7 @@ return (
 
 ```
 
-### Double curlies, for objects
+### An object inside the curlies needs a second pair
 
 An object *inside* the braces — so `{{ }}`, which is one pair for the JS and one for the object. See [double curlies](https://react.dev/learn/javascript-in-jsx-with-curly-braces#using-double-curlies-css-and-other-objects-in-jsx).
 ```js
@@ -129,7 +129,7 @@ export default function TodoList() {
 
 ```
 
-## Parameterizing Components
+## Props
 
 **The app now.** One `<TodoItem text="Buy milk" />`. Writing a second one by hand would mean copying the whole component, so it has to take its text from outside.
 
@@ -140,16 +140,16 @@ Functions can be parameterized, so components should be parameterizable too.
 ### Parameters are called `props`
 - the term very likely comes from properties
 
-### Passed like HTML attributes
+### Props are passed like HTML attributes
 
 - In the moment when the *props* are [passed to the component](https://react.dev/learn/passing-props-to-a-component#step-1-pass-props-to-the-child-component), they *look* like HTML attributes -- have the same syntax
 
-### They arrive as one object
+### Props arrive as one object
 - In the component definition the props are accessed as either
 	- a single function parameter named `props`
 	- a destructured dictionary
 
-### Or destructure them
+### Destructuring names the props in the signature
 
 Naming the props you expect in the signature itself — [destructuring](https://react.dev/learn/passing-props-to-a-component#step-2-read-props-inside-the-child-component) — makes the component easier to read and to write.
 
@@ -176,7 +176,7 @@ Both are the same component. The second says, in its own signature, exactly whic
 
 Which is already tedious for two items, and impossible for a list that changes while the app is running. That is the next section.
 
-### With the `{children}` prop
+### The `children` prop carries the markup between the tags
 
 Props pass **data** into a component. `children` passes **markup** into it — everything written between the opening and closing tags.
 
@@ -231,7 +231,7 @@ Note what `Panel` does **not** know: that there is a list, that there is a butto
 > **The rule of thumb.** If it is data the component needs to *use* — a title, a count, a
 > user — make it a prop. If it is markup the component only needs to *place*, use `children`.
 
-## Rendering Lists
+## Lists
 
 **The app now.** Three items, drawn from an array rather than typed out: the array is the app, and the screen is a picture of it.
 
@@ -271,7 +271,7 @@ Put an input on every row and delete from the middle, and you can watch it happe
 
 Nice examples of rendering lists and filtering at: *Describing the UI* > [Rendering Lists](https://react.dev/learn/rendering-lists). Also nice exercises at the bottom of the page.
 
-## Event Handling
+## Events
 
 **The app now.** An **Add** button that does nothing at all. Making it do something is the next two sections.
 
