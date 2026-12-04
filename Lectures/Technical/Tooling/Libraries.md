@@ -4,7 +4,9 @@
 
 ([the programmers' version](https://www.reddit.com/r/ProgrammerHumor/comments/ef50d3/standing_on_the_shoulders_of_giants/) of the same idea)
 
-## Most of the code your app runs, you did not write
+## Dependencies
+
+### Most of the code your app runs, you did not write
 
 Look at the `dependencies` in `todo-26`'s `package.json`:
 
@@ -20,7 +22,7 @@ Look at the `dependencies` in `todo-26`'s `package.json`:
 
 React itself is on that list. You did not write the component model, the router or the Parse SDK, and you should not. Every modern language lets a project declare the libraries it depends on, in one file, and JavaScript's is `package.json`.
 
-## `npm` reads `package.json` and fetches everything it lists
+### `npm` reads `package.json` and fetches everything it lists
 
 Each language has its own **package manager**; JavaScript's is `npm`. It runs on **Node**, which is JavaScript outside the browser, built on the same engine as Chrome (V8). Node is also what runs Vite, the dev server, and the build. Your React app itself still runs in the browser; Node is the workshop it is built in.
 
@@ -31,13 +33,13 @@ npm install @mui/material       # add one more, and write it into package.json
 
 Run `npm install` after you clone a project, and again after every `git pull` that changed `package.json`. If the app suddenly cannot find a package a teammate just added, that is why.
 
-## The libraries land in `node_modules`, which never goes into Git
+### The libraries land in `node_modules`, which never goes into Git
 
 `npm install` puts the code of every library, and of every library *they* depend on, into `node_modules/`. In `todo-26` that is 217 packages and about 115 megabytes. Only 16 of them come from the five lines in `dependencies`; the rest are the tools in `devDependencies` (Vite, ESLint, `gh-pages`) and what *they* depend on. Those run on your laptop and never reach the user's browser.
 
 None of it belongs in the repo. Anybody can recreate it with `npm install`, and some of it is built for one particular operating system. That is why `node_modules` is in [`.gitignore`](Collaboration-with-Git-Flow.md#node_modules-stays-out-of-the-repo-through-gitignore).
 
-## `npm explain` says why a package is in `node_modules`
+### `npm explain` says why a package is in `node_modules`
 
 Nobody in the group installed `ws`, but it is in `node_modules`. `npm explain` says who did:
 
@@ -52,7 +54,9 @@ node_modules/ws
 
 Parse brought it, for its live queries. `npm ls --all` prints the whole tree at once.
 
-## A version number says how much changed: major, minor, patch
+## Versions
+
+### A version number says how much changed: major, minor, patch
 
 Most JavaScript libraries use [semantic versioning](https://docs.npmjs.com/about-semantic-versioning). In `19.2.8`:
 
@@ -62,13 +66,13 @@ Most JavaScript libraries use [semantic versioning](https://docs.npmjs.com/about
 
 Not everybody follows it. Some projects use the date (*calendar versioning*: `pip` 24.0 came out in 2024). TeX's version number gets one more digit of π with every release.
 
-## `^` lets npm take newer minor and patch versions, but not a new major one
+### `^` lets npm take newer minor and patch versions, but not a new major one
 
 `"react": "^19.2.8"` means *19.2.8 or anything newer that is still 19*. That is a **flexible** version: you get bug fixes without asking. `"react": "19.2.8"`, with no `^`, is **pinned**: exactly that version, and nothing else.
 
 But even pinning everything in `package.json` does not pin what your libraries depend on. `parse` has dependencies of its own, which have their own, and most of their versions are flexible too.
 
-## `package-lock.json` pins the whole tree, and you commit it
+### `package-lock.json` pins the whole tree, and you commit it
 
 So `npm` writes down every version it actually installed, for every package in `node_modules`, in `package-lock.json`. The next `npm install`, on any laptop, installs exactly those.
 
@@ -83,7 +87,7 @@ Do not edit it by hand. When two branches both added a package and it conflicts 
 
 You only ever resolve `package.json`; `npm` regenerates the rest from it.
 
-## A new major version is a reading assignment
+### A new major version is a reading assignment
 
 `^` keeps a new major version from arriving by accident. It does not keep you on the old one forever: `npm outdated` lists every package that has a newer version, and sooner or later the one you are on stops getting fixes.
 
@@ -91,7 +95,9 @@ A new major version means something stopped working, and the library says what i
 
 GitHub's Dependabot can open a pull request for each new version. In Git Flow it is then reviewed like any other pull request.
 
-## Every dependency is a decision someone has to defend
+## The cost of a dependency
+
+### Every dependency is a decision someone has to defend
 
 Adding a package takes one command. Getting rid of it, once forty files import it, takes a week. So before you `npm install` something, ask:
 
@@ -103,7 +109,7 @@ Adding a package takes one command. Getting rid of it, once forty files import i
 
 `react-router-dom` earned its place in week 6: writing your own router is a project of its own. MUI, next, is a bigger decision: a whole design language, in exchange for a type scale, a palette and spacing that already work together. It is the *No needless dependencies* item on the [review checklist](../Structure/Component-Extraction-Cheatsheet.md).
 
-## `npm install` runs strangers' code on your laptop, and later in your users' browsers
+### `npm install` runs strangers' code on your laptop, and later in your users' browsers
 
 Every package is code written by people you have never met, and every new version of it is published by whoever holds the keys at the time. Three stories:
 
@@ -115,7 +121,7 @@ Installing can run code, too: a package can declare an install script, which `np
 
 The lock file is part of the defence: you get the version you already tried, not the one published last night. So are reading a package name twice before you install it, and having fewer packages in the first place.
 
-## `npm audit` lists known vulnerabilities, and somebody has to read the list
+### `npm audit` lists known vulnerabilities, and somebody has to read the list
 
 `npm audit` checks every installed version against a database of reported vulnerabilities. In October 2026, for `todo-26`, it reports nine, eight of them *high*.
 
@@ -125,7 +131,7 @@ Most are in `braces` and `brace-expansion`, which pattern-matching tools use, he
 
 So the count alone says little. Read each one and ask: does this code run in our app, and can a user reach it?
 
-## Every dependency ships to your users' browsers
+### Every dependency ships to your users' browsers
 
 `npm run build` prints how big the app is. For `todo-26`:
 
@@ -146,7 +152,7 @@ new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(-1, "day");
 // "yesterday"
 ```
 
-## A license says what you may do with the code
+### A license says what you may do with the code
 
 Every package on npm states a license, on its npm page and in its own `package.json`. Most of what you use is under one of two kinds:
 
@@ -155,7 +161,9 @@ Every package on npm states a license, on its npm page and in its own `package.j
 
 For a course project this rarely matters. For a company it can decide whether a library is allowed at all.
 
-## Let one file import a library, and leaving it stays cheap
+## Staying free to leave
+
+### Let one file import a library, and leaving it stays cheap
 
 If forty files import a library, forty files change when you replace it. If one file imports it, and the rest of the app imports that file, one file changes.
 
@@ -176,7 +184,7 @@ and every component calls `notifyError(error.message)`. If the library dies, or 
 
 You cannot do this with everything. React is in every component file, and there is no wrapping it. The next section says why.
 
-## You call a library; a framework calls you
+### You call a library; a framework calls you
 
 In `notify.js`, our code calls `toast.error` when *it* decides to. React works the other way round. You write `App` and the components, but you never call `App()`: React does, whenever it decides the screen must be drawn again. Code that calls yours is a **framework**.
 
