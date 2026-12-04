@@ -5,7 +5,7 @@
     python3 tools/build-pdfs.py                     # every week
     python3 tools/build-pdfs.py 1 2                 # just these
     python3 tools/build-pdfs.py --changed a.md b.md # whichever weeks use those notes
-    python3 tools/build-pdfs.py --book              # all of it as one, into ./pdf
+    python3 tools/build-pdfs.py --book              # book.md's chapters as one, into ./pdf
 
 The week -> notes mapping is not written down here. It is read out of the
 syllabus's `GH:` rows, the same source that decides what the published page
@@ -71,30 +71,60 @@ def weeks_using(paths):
             if targets & {n.resolve() for n in notes}}
 
 
-def book():
-    """Every chapter, in course order, as one document.
+def chapters_of_book():
+    """[(part, [(chapter, [prose lines], [note paths])])] read out of book.md.
 
-    Written to ./pdf rather than $TID_PDF_OUT, deliberately: this is a review
-    tool, not something students are given. Read end to end it shows up
-    inconsistencies that are invisible one note at a time -- uneven voice,
-    chapters in an order that made sense per week and not in sequence. The
-    per-week chapters remain the thing that gets published.
+    `##` is a part, `###` a chapter, the links in a chapter's list are its notes
+    and any other line under a chapter is printed on its opening page.
     """
-    notes, seen = [], set()
-    for num, _, ns in sorted(weeks()):
-        for n in ns:
-            if n not in seen:
-                seen.add(n)
-                notes.append(n)
-    if not notes:
-        sys.exit("build-pdfs: no notes found")
+    parts = []
+    for line in (ROOT / "book.md").read_text("utf-8").splitlines():
+        if line.startswith("## "):
+            parts.append((line[3:].strip(), []))
+        elif line.startswith("### ") and parts:
+            parts[-1][1].append((line[4:].strip(), [], []))
+        elif parts and parts[-1][1]:
+            _, prose, notes = parts[-1][1][-1]
+            links = re.findall(r"\]\(([^)]+\.md)\)", line)
+            if line.lstrip().startswith("- ") and links:
+                path = ROOT / unquote(links[0])
+                if not path.exists():
+                    sys.exit(f"build-pdfs: book.md names {links[0]}, which does not exist")
+                notes.append(path)
+            elif line.strip():
+                prose.append(line)
+    return parts
+
+
+def book():
+    """The notes as one book, in the parts and chapters book.md lays out.
+
+    Written to ./pdf rather than $TID_PDF_OUT, deliberately: the per-week
+    chapters are what students are given, and this is the same text reordered
+    by topic. Each part and chapter gets an opening page, generated here; the
+    notes keep their own titles, one level down (BOOK=1 tells md-to-pdf).
+    """
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    files, count = [], 0
+    for p, (part, chapters) in enumerate(chapters_of_book(), 1):
+        divider = tmp / f"{p:02d}-part.md"
+        divider.write_text(f"<!-- book-divider -->\n# {part} {{#part-{p} .part}}\n", "utf-8")
+        files.append(divider)
+        for c, (chapter, prose, notes) in enumerate(chapters, 1):
+            divider = tmp / f"{p:02d}-{c:02d}-chapter.md"
+            divider.write_text("<!-- book-divider -->\n# " + chapter + "\n\n"
+                               + "\n".join(prose) + "\n", "utf-8")
+            files.append(divider)
+            files.extend(notes)
+            count += len(notes)
     target = ROOT / "pdf" / "Technical-Interaction-Design.pdf"
     target.parent.mkdir(exist_ok=True)
     subprocess.run(
         [str(ROOT / "tools/md-to-pdf.sh"), str(target),
-         "Technical Interaction Design", SUBTITLE, *map(str, notes)],
-        check=True, cwd=ROOT)
-    print(f"\n{len(notes)} notes into one book at {target}")
+         "Technical Interaction Design", SUBTITLE, *map(str, files)],
+        check=True, cwd=ROOT, env={**os.environ, "BOOK": "1"})
+    print(f"\n{count} notes into one book at {target}")
 
 
 def main(wanted):
@@ -135,8 +165,6 @@ def main(wanted):
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--book":
-        if not os.environ.get("TID_VAULT"):
-            sys.exit("build-pdfs: set TID_VAULT — the syllabus source lives in the vault")
         book()
     elif args and args[0] == "--changed":
         if not os.environ.get("TID_VAULT"):

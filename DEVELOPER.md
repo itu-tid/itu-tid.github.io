@@ -91,6 +91,21 @@ The fix is small and follows a pattern already here: have `build.py` write a `ch
 
 **The Google Fonts import** means the first build on a cold cache is slower.
 
+## The book
+
+The technical notes also exist as one book, in chapters rather than weeks. [`book.md`](book.md) is its table of contents: `##` a part, `###` a chapter, the linked notes its sections. The chapters follow the order in which todo-26 was built, so each one starts from code the previous ones produced, and each names the tag it starts from. Tool mechanics that do not change the app's code are in the appendices. Interaction design is left out for now.
+
+```bash
+python3 tools/build-book.py      # the whole book, into ./pdf
+python3 tools/build-book.py 1    # just Part I
+```
+
+**The book is typeset with LaTeX, unlike the weekly chapters.** pandoc writes LaTeX, [`tools/book/preamble.tex`](tools/book/preamble.tex) dresses it as a `memoir` book, and LuaLaTeX sets it: page numbers, running heads, two-sided margins, chapter openings. The reasons LaTeX lost to Chrome above were `pdflatex` and pandoc's defaults; LuaLaTeX with Source Code Pro (and DejaVu as a fallback font) has every glyph, and `fvextra` wraps long code lines.
+
+**In the book a note is a section of its chapter.** The source and issue links are left out, and each note's Exam Questions and References are gathered at the end of its chapter. A chapter with only one note drops that note's title, so its `##` headings become the chapter's numbered sections. That is why a note's top level should be `##` claims only: a second `#` in a note, or numbered `##` headings, show up in the book's contents as they are.
+
+`tools/build-pdfs.py --book` is the older Chrome rendering of the same `book.md`, kept for comparison.
+
 ## What else lives in the vault
 
 The split is by kind, not by course: this repo holds material other people write into and that gets built; the vault holds the thinking. Nothing syncs between them, because the two sets do not overlap — `build.py` is the only bridge, and it only ever writes outward.

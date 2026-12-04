@@ -150,3 +150,11 @@ nav#TOC>ul>li>ul{ font-weight:400; margin:.15rem 0 .5rem; }
 #toc-title{ font-family:'Space Grotesk','Inter',sans-serif; font-size:1rem;
   font-weight:600; margin:0 0 .6rem; color:var(--ink-soft);
   letter-spacing:.04em; text-transform:uppercase; }
+
+/* --- the book (build-pdfs --book) -------------------------------------- */
+/* A part gets a page of its own, with its title a third of the way down. */
+h1.part{ border-top:0; padding-top:0; margin:30vh 0 0; font-size:2.1rem;
+  color:var(--ink-soft); }
+/* In the contents, a part is a small label over its chapters. */
+nav#TOC>ul>li:has(> a[href^="#part-"]){ margin:1.1rem 0 .2rem; font-size:.78em;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }

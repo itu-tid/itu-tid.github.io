@@ -1,0 +1,89 @@
+% The book's typesetting, on top of pandoc's default LaTeX template with memoir.
+% Included with pandoc -H by tools/build-book.py.
+
+% --- type ------------------------------------------------------------------
+% One family throughout: Source Serif for reading, Source Sans for headings
+% and running heads, Source Code Pro for code (it has the box-drawing
+% characters and arrows the notes are full of).
+\usepackage{etoolbox}
+\usepackage{fontspec}
+% the odd symbol none of them has (an emoji, a vertical ellipsis) comes from these
+\directlua{luaotfload.add_fallback("tidfallback",
+  {"DejaVu Sans:mode=harf;", "Apple Color Emoji:mode=harf;"})}
+\setmainfont{Source Serif 4}[Numbers=OldStyle,RawFeature={fallback=tidfallback}]
+\setsansfont{Source Sans 3}[RawFeature={fallback=tidfallback}]
+\setmonofont{Source Code Pro}[Scale=MatchLowercase,RawFeature={fallback=tidfallback}]
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{23577A}
+\definecolor{inksoft}{HTML}{5A6470}
+\definecolor{shadecolor}{HTML}{F4F6F3}
+
+% --- page ------------------------------------------------------------------
+\setstocksize{297mm}{210mm}
+\settrimmedsize{\stockheight}{\stockwidth}{*}
+\settypeblocksize{232mm}{132mm}{*}
+\setlrmargins{*}{*}{1.3}
+\setulmargins{28mm}{*}{*}
+\setheadfoot{\onelineskip}{2\onelineskip}
+\setheaderspaces{*}{2\onelineskip}{*}
+\checkandfixthelayout
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\raggedbottom
+
+% --- headings ----------------------------------------------------------------
+\setsecnumdepth{section}
+\settocdepth{section}
+\makechapterstyle{tid}{%
+  \renewcommand*{\chapterheadstart}{\vspace*{30mm}}
+  \renewcommand*{\printchaptername}{}
+  \renewcommand*{\chapternamenum}{}
+  \renewcommand*{\chapnumfont}{\sffamily\fontsize{48}{48}\selectfont\color{accent}}
+  \renewcommand*{\printchapternum}{\chapnumfont\thechapter}
+  \renewcommand*{\afterchapternum}{\par\vspace{6mm}}
+  \renewcommand*{\chaptitlefont}{\sffamily\bfseries\huge\raggedright}
+  \renewcommand*{\printchaptertitle}[1]{\chaptitlefont ##1}
+  \renewcommand*{\afterchaptertitle}{\par\vspace{14mm}}}
+\chapterstyle{tid}
+\renewcommand*{\partnamefont}{\sffamily\large\color{inksoft}\MakeUppercase}
+\renewcommand*{\partnumfont}{\sffamily\large\color{inksoft}}
+\renewcommand*{\parttitlefont}{\sffamily\bfseries\Huge}
+\setsecheadstyle{\sffamily\bfseries\LARGE\raggedright}
+\setbeforesecskip{-3\onelineskip}
+\setaftersecskip{1.5\onelineskip}
+\setsubsecheadstyle{\sffamily\bfseries\large\raggedright}
+\setbeforesubsecskip{-2\onelineskip}
+\setaftersubsecskip{0.6\onelineskip}
+\setsubsubsecheadstyle{\sffamily\bfseries\normalsize\raggedright\color{inksoft}}
+\setbeforesubsubsecskip{-1.2\onelineskip}
+\setaftersubsubsecskip{0.3\onelineskip}
+% pandoc's heading levels 4-6 become \paragraph and \subparagraph
+\setparaheadstyle{\sffamily\bfseries\small}
+
+% under the chapter title: the line saying which todo-26 tag the code starts from
+\newenvironment{chapterlede}{\par\sffamily\small\color{inksoft}\noindent\ignorespaces}{\par\vspace{2\onelineskip}}
+
+% --- running heads -------------------------------------------------------------
+\makepagestyle{tid}
+\makeevenhead{tid}{\sffamily\small\thepage}{}{\sffamily\small\color{inksoft}\leftmark}
+\makeoddhead{tid}{\sffamily\small\color{inksoft}\rightmark}{}{\sffamily\small\thepage}
+\makepsmarks{tid}{%
+  \createmark{chapter}{left}{shownumber}{}{\enspace}
+  \createmark{section}{right}{shownumber}{}{\enspace}}
+\pagestyle{tid}
+\aliaspagestyle{chapter}{empty}
+\aliaspagestyle{part}{empty}
+
+% --- code ------------------------------------------------------------------------
+% Wrap long lines rather than run them off the margin.
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,
+  commandchars=\\\{\},fontsize=\small}
+% a listing does not start in the last few lines of a page
+\usepackage{needspace}
+\AtBeginEnvironment{Shaded}{\needspace{6\baselineskip}\vspace{2pt}}
+
+% --- odds and ends ---------------------------------------------------------------
+\usepackage{microtype}
+\AtBeginDocument{\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}}
+\AtBeginEnvironment{quote}{\color{inksoft}}
