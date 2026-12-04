@@ -35,6 +35,32 @@ function TodoList() {
 
 The array grows. The console proves it. The screen ignores you completely, because nothing told React that anything happened — it only re-runs your component when you ask it to, and pushing onto a variable is not asking.
 
+### One of you asked: can a component change a prop?
+
+Predict before you read on. Your component is handed `todos` as a prop. Can it change that array?
+
+In class, the large majority voted no, on the grounds that props are read-only. Then we tried it:
+
+```jsx
+function TodoList({ todos }) {
+  function handleAdd() {
+    todos.push("Buy milk");
+    console.log(todos);        // the array really did grow
+  }
+  // …and the screen does not change
+}
+```
+
+No error, no warning, and the array is genuinely one longer. React freezes the props *object* while you are developing, so `todos = []` would fail — but the array **inside** it is not frozen, and `push` reaches straight into it.
+
+So the honest statement is not *you cannot*. It is **you must not**, and two different things go wrong when you do.
+
+The screen does not update, for the same reason the plain variable at the top of this note did not: nothing told React that anything had happened.
+
+And worse, and invisibly: that array belongs to the **parent**. You have reached into another component's data and changed it without telling it. The parent still believes it holds the old list, and will go on rendering from that belief until something else happens to make it re-render — at which point your change appears, from nowhere, for no reason anyone can trace.
+
+The reason this is worth two minutes is that it is how React works throughout. **The rules are promises you keep, not walls React builds.** You meet the same shape again with state: nothing physically stops you editing an object you already put there, and you must not do that either.
+
 ### State comes from `useState`
 
 The `useState` hook:
@@ -71,6 +97,60 @@ Two things changed, and both matter:
 2. `setTodos` is given a **new array** — `[...todos, randomTask()]` — rather than the old one mutated. **React decides whether to redraw by comparing what it was given against what it had** — not the contents, but whether it is *the same array*, the same one thing in memory. Hand back the array you already gave it and it sees no change, however different the contents. `push` would have done exactly that.
 
 *Optional*: See the [button with counter example](https://react.dev/learn#updating-the-screen) for a combination of state and events
+
+### `push` returns the length, not the list
+
+None of us knew this:
+
+```js
+> let todos = ["one", "two"]
+> todos.push("three")
+3
+```
+
+That `3` is the new length. Not the list, and not the item you added.
+
+`push` changes the list it was given and hands back a number; `[...todos, x]` builds a new list and hands *that* back. Which is why one of them works with `setTodos` and the other does not.
+
+### What does React actually compare?
+
+One of you asked, after *"React sees no change if it is the same array"*: same in what sense? The contents are different, so what is it looking at?
+
+The answer is **identity** — whether it is literally the same array, rather than one that looks like it. JavaScript has no way to print an object's identity, but `===` tests it, and that is enough to see the whole thing:
+
+```js
+> let x = [1, 2]
+> let y = [1, 2]
+> x === y
+false                  // identical contents, two different arrays
+
+> y = x
+> x === y
+true                   // now they are one array with two names
+
+> y = [...x]
+> x === y
+false                  // spreading built a new one
+```
+
+`===` on arrays and objects does not ask *are these the same to look at*. It asks *are these the same thing*. That last case is the one that matters: `[...x]` has the same contents and is a different array, which is exactly why it is the idiom you hand to a setter.
+
+So React's rule is not mysterious, it is cheap. Comparing contents would mean walking every to-do on every render; comparing identity is one check. The cost of that cheapness is the bargain you keep: give it a new array, or it will assume nothing happened.
+
+### You can try any of this in a terminal
+
+You installed Node to run Vite, and it is also a JavaScript interpreter. Type `node` in a terminal and you get a prompt where you can test what a language feature actually does, without a browser, a component or a page refresh in the way:
+
+```
+$ node
+> let todos = ["Buy milk"]
+> todos.push("Call the landlord")
+2
+> todos
+[ 'Buy milk', 'Call the landlord' ]
+```
+
+The browser's console does the same job and is one keystroke away while you are already looking at your app. Reach for either of them the moment you are *guessing* what a line does. Guessing is the slow way.
 
 ## Reactive Programming
 
@@ -132,90 +212,6 @@ export default function TodoList() {
 Forty lines, and every idea above is in there somewhere.
 
 And deliberately silly: **Add** picks a task at random, because there is nothing to type into yet. Giving it something to type into is [Forms and Controlled Components](Forms-and-Controlled-Components.md) — along with the first real bug, when deleting from the middle of the list shows you why keying by position was never going to hold.
-
-## What came up in the lecture
-
-Things that happened while this was coded live, rather than things that were planned. They are here because they were the parts people remembered.
-
-### Asked in class: can a component change a prop?
-
-Predict before you read on. Your component is handed `todos` as a prop. Can it change that array?
-
-The lecture voted, and the large majority said no, on the grounds that props are read-only. Then we tried it:
-
-```jsx
-function TodoList({ todos }) {
-  function handleAdd() {
-    todos.push("Buy milk");
-    console.log(todos);        // the array really did grow
-  }
-  // …and the screen does not change
-}
-```
-
-No error, no warning, and the array is genuinely one longer. React freezes the props *object* while you are developing, so `todos = []` would fail — but the array **inside** it is not frozen, and `push` reaches straight into it.
-
-So the honest statement is not *you cannot*. It is **you must not**, and two different things go wrong when you do.
-
-The screen does not update, for the same reason the plain variable at the top of this note did not: nothing told React that anything had happened.
-
-And worse, and invisibly: that array belongs to the **parent**. You have reached into another component's data and changed it without telling it. The parent still believes it holds the old list, and will go on rendering from that belief until something else happens to make it re-render — at which point your change appears, from nowhere, for no reason anyone can trace.
-
-The reason this is worth two minutes is that it is how React works throughout. **The rules are promises you keep, not walls React builds.** You meet the same shape again with state: nothing physically stops you editing an object you already put there, and you must not do that either.
-
-### `push` returns the length, not the list
-
-None of us knew this:
-
-```js
-> let todos = ["one", "two"]
-> todos.push("three")
-3
-```
-
-That `3` is the new length. Not the list, and not the item you added.
-
-`push` changes the list it was given and hands back a number; `[...todos, x]` builds a new list and hands *that* back. Which is why one of them works with `setTodos` and the other does not.
-
-### What does React actually compare?
-
-Asked in class, after *"React sees no change if it is the same array"*: same in what sense? The contents are different, so what is it looking at?
-
-The answer is **identity** — whether it is literally the same array, rather than one that looks like it. JavaScript has no way to print an object's identity, but `===` tests it, and that is enough to see the whole thing:
-
-```js
-> let x = [1, 2]
-> let y = [1, 2]
-> x === y
-false                  // identical contents, two different arrays
-
-> y = x
-> x === y
-true                   // now they are one array with two names
-
-> y = [...x]
-> x === y
-false                  // spreading built a new one
-```
-
-`===` on arrays and objects does not ask *are these the same to look at*. It asks *are these the same thing*. That last case is the one that matters: `[...x]` has the same contents and is a different array, which is exactly why it is the idiom you hand to a setter.
-
-So React's rule is not mysterious, it is cheap. Comparing contents would mean walking every to-do on every render; comparing identity is one check. The cost of that cheapness is the bargain you keep: give it a new array, or it will assume nothing happened.
-
-### You can try any of this in a terminal
-
-You installed Node to run Vite, and it is also a JavaScript interpreter. Type `node` in a terminal and you get a prompt where you can test what a language feature actually does, without a browser, a component or a page refresh in the way:
-
-```
-$ node
-> let todos = ["Buy milk"]
-> todos.push("Call the landlord")
-2
-> todos
-[ 'Buy milk', 'Call the landlord' ]
-```
-
-The browser's console does the same job and is one keystroke away while you are already looking at your app. Reach for either of them the moment you are *guessing* what a line does. Guessing is the slow way.
 
 ## Exam Questions
 
