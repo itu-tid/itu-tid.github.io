@@ -7,8 +7,6 @@ Two words that sound alike and mean different things, which is why they belong i
 
 Here is where we are going. Ada and Armin both use your to-do app. By the end of this note, each of them logs in, and Armin cannot see Ada's to-dos, not even by skipping your app and talking to the server directly. The first half gives your app accounts (authentication); the second half stops those accounts from reading each other's data (authorization).
 
-# Part 1: Authentication
-
 ## Parse gives you accounts, login and the current user without your writing any of it
 
 ### On the backend, there's a separate class for user accounts
@@ -152,13 +150,13 @@ if (currentUser) {
 
 This is why `useState(Parse.User.current())` above is safe as a `useState` initializer while `fetchTodos()` was not: `current()` reads from `localStorage` and is synchronous. No network, no waiting, no third state.
 
-### How the server knows it is you
+## A session token tells the server it is you, so whoever has it is you
 
-#### After you log in, a session token in your localStorage identifies you: the same sessionToken you can find in the backend database
+### After you log in, a session token in your localStorage identifies you: the same sessionToken you can find in the backend database
 
 Open the developer tools right after logging in, and look in **Application → Local Storage**. Parse has stored the current user there, and inside it a `sessionToken`: a long random string that the server handed out when your password checked out.
 
-#### The sessionToken is the thing that compensates for the fact that HTTP is stateless 
+### The sessionToken is the thing that compensates for the fact that HTTP is stateless 
 
 The reason the sessionToken exists: **HTTP is stateless.** The server forgets you the moment it has answered a request. So from now on every call your app makes carries that token, and the token is what proves who is calling. Your password was sent once, at login; the token is sent every time instead.
 
@@ -175,20 +173,18 @@ POST https://parseapi.back4app.com/parse/classes/TodoItem/AbC123xY
 
 The app id and the JavaScript key say **which application** is calling, and every visitor has them. `_SessionToken` appeared when you logged in, and says **who** is calling. It is the only thing in this request that lets the server tell you apart from anybody else.
 
-#### The token is not encrypted
+### The token is not encrypted
 - It is random, and long, so it can't be guessed 
 - Is meaningless to anyone who does not have the database. 
 - What protects it on its way to the server is **HTTPS**, which encrypts the whole connection.
 
-#### Whoever has the token, *is you*, from the server's point of view 
+### Whoever has the token, *is you*, from the server's point of view 
 - Copy token out of this browser into another one, and the server cannot tell the difference. 
 - This is called **session hijacking**, and it is why `logOut()` does not merely delete the token from your browser: it destroys the session **on the server too**. 
 
-# Part 2: Authorization
-
 ## The API keys are public, so the protection has to be attached to the user
 
-[Last week](Backends-Low-Code-Backends-and-the-Parse-Platform.md) we saw the app id and the JavaScript key written in plain text in every request your app sends. Anybody who opens your app can read them, and no setting changes that. What the server *can* tell apart is the user, through the session token from Part 1. Everything in this half hangs off that.
+[Last week](Backends-Low-Code-Backends-and-the-Parse-Platform.md) we saw the app id and the JavaScript key written in plain text in every request your app sends. Anybody who opens your app can read them, and no setting changes that. What the server *can* tell apart is the user, through the session token above. Everything from here on hangs off that.
 
 ### With your app keys, anyone can do whatever your public tables allow
 
@@ -206,7 +202,7 @@ Use access control in such a way that even with the keys, no harm can be done. W
 2. **Class level** — who can touch *this table* at all (class-level permissions)
 3. **Schema level** — who can create *new tables* (client class creation)
 
-## 1. Object-Level Permissions: Access Control Lists
+## An ACL says who may read and write one object
 
 ### See the problem first
 
@@ -341,7 +337,7 @@ acl.setWriteAccess(otherUser, true);    // other user can write
 
 Sharing a whole list, rather than one object, also needs the database to *know* who it is shared with, which an ACL cannot tell you: [Many-to-many: sharing a list](Many-to-Many-Sharing-a-List.md).
 
-## 2. Class-Level Permissions
+## Class-level permissions say who may touch a whole class
 
 
 ### Our login page protects nothing: anyone can skip the app and talk to the server directly
@@ -415,13 +411,13 @@ Class level says who may knock; the ACL says which rows open. For `_User`, that 
 
 <!-- Preventing abuse of the public Create on _User (email confirmation etc.): staff note in Running-Code-Server-Side.md, for the Cloud Code lecture. -->
 
-## 3. Restricting Class Creation
+## Restricting class creation stops the client from inventing tables
 
 Surely, not all users should be allowed to create classes either!
 
 Under `App Settings > Server Settings > Client Class Creation` you can specify if you expect users to be allowed to create new classes in your database. Very handy in week one, when saving to a class that does not exist yet simply creates it. Very dangerous in production, where anyone with your keys can do the same. Turn it off.
 
-## Combining the three
+## The three layers combine
 
 The methods above should be combined together to strengthen the DB access for your application.
 
@@ -429,11 +425,11 @@ The methods above should be combined together to strengthen the DB access for yo
 
 Most classes should not be public. When some data really should be readable by everyone, like Ada's to-dos above, make that a decision per object, with an ACL, rather than a default for the whole class. And data that never changes, like a list of countries, may not need a class at all: it can live in the app's code.
 
-## Field-level permissions
+## An ACL cannot make one field public and another private
 
 An ACL covers a whole object, so it cannot make one field public and another private. When you need that — a to-do whose text is shared but whose time-tracking is not — the data has to be split across two classes. How, and why it works, is in [Field-Level Permissions, and the Two-Table Workaround](Field-Level-Permissions.md), for when your project needs it.
 
-## Advanced: roles, for groups of users you reuse
+## A role names a group of users you can reuse in many ACLs
 
 If your design has **named groups of users that are reused** across many objects — a family, a team, the moderators — look up **roles**: a role is an object that holds users, and you can put a role into an ACL instead of listing the users one by one. For one-off sharing with a person or two, putting them in the ACL directly is simpler.
 
@@ -473,25 +469,19 @@ The payoff comes later. When Ada adds her sister to the role, her sister can see
 - Each user manages their own
 - Private - no reason for others to see them
 
-## Reading
-From the ParsePlatform.org Guide:
-- [Class-level Permissions](https://docs.parseplatform.org/js/guide/#class-level-permissions)
-- [Object-level Access Control](https://docs.parseplatform.org/js/guide/#object-level-access-control)
+## Exam Questions
 
+### 1. Why can't Parse API keys be kept secret in a web application?
 
-### Exam Questions
+### 2. What is the difference between authentication and authorization?
 
-#### 1. Why can't Parse API keys be kept secret in a web application?
+### 3. HTTP is stateless. How does the server know, on your tenth request, that it is still you? What happens if someone copies that thing into their own browser?
 
-#### 2. What is the difference between authentication and authorization?
+### 4. What are the three layers of access control in Parse, and what does each one protect?
 
-#### 3. HTTP is stateless. How does the server know, on your tenth request, that it is still you? What happens if someone copies that thing into their own browser?
+### 5. What is an ACL and at what level does it operate?
 
-#### 4. What are the three layers of access control in Parse, and what does each one protect?
-
-#### 5. What is an ACL and at what level does it operate?
-
-#### 6. Explain what this code does:
+### 6. Explain what this code does:
 ```js
 const privateNote = new Note();
 privateNote.set("content", "My secret");
@@ -499,10 +489,15 @@ privateNote.setACL(new Parse.ACL(Parse.User.current()));
 await privateNote.save();
 ```
 
-#### 7. How would you make an object publicly readable but only writable by the owner?
+### 7. How would you make an object publicly readable but only writable by the owner?
 
-#### 8. User B, logged in, can see a to-do that user A created. Give every reason that could be the case.
+### 8. User B, logged in, can see a to-do that user A created. Give every reason that could be the case.
 
-#### 9. Why must the `_User` class keep Create public, when every other class should not?
+### 9. Why must the `_User` class keep Create public, when every other class should not?
 
-#### 10. When would you reach for a role instead of listing users in an ACL?
+### 10. When would you reach for a role instead of listing users in an ACL?
+
+## References
+From the ParsePlatform.org Guide:
+- [Class-level Permissions](https://docs.parseplatform.org/js/guide/#class-level-permissions)
+- [Object-level Access Control](https://docs.parseplatform.org/js/guide/#object-level-access-control)
