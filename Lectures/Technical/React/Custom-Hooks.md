@@ -40,6 +40,10 @@ Parnas, 1972: put each decision that may change inside one part. When it changes
 - **Changing:** one decision, one place.
 - **Reuse:** a bonus. Most parts are worth it even when used once.
 
+#### The same bug is easier to find once the code is cut into named parts
+
+In a Bug Hunt in class, half the room got a page written as one long component, the other half the same page with its rows extracted into their own components. The bug was the same in both: the *Leave* button called `onShare`. In the long version, one person found it. A week earlier, an AI agent had written exactly that long version for me; it took five or six rounds of "I don't understand this, refactor it" before I could read it, and only then could I ask whether all that complexity was needed at all. Much of it was not.
+
 #### Every part costs a name and a jump
 
 Too few parts, and one component does everything. Too many, and following one click means opening five files.
@@ -142,6 +146,10 @@ export default function ListPage() {
 The `use` prefix is not decoration. It is how the rules-of-hooks linter knows that this function calls hooks, so it checks both sides. Name it `getList` and the linter goes quiet, but the rules still apply, and breaking them still breaks your component.
 
 
+### A hook gets its own file, even when it is five lines long
+
+One of you asked why each hook gets a file in `src/hooks/`. For the same reason components and services have their folders: when you need one, you know where to look, and you can see whether it exists already. A five-line file next to a 300-line component is fine; the file does not care how long it is, only that what is in it belongs together. One `databaseHooks.js` with all of them in it is also fine. Keeping a codebase in order is less like architecture than like cleaning your room.
+
 ### Passing the loader as a function turns `useList` into one hook for every page
 
 `useList` still has one thing hard-coded: it calls `loadList`. The home page that loads your lists would need a `useMyLists`, a profile page a `useProfile`, and each would be the same twenty lines with a different service call in the middle.
@@ -205,6 +213,10 @@ export default function Home() {
 
 A hook has two jobs, and reuse is only one of them. The other is that the page reads as what it is about. `useList` already did the second; `useLoadingFromDB` adds the first. If the general one reads too abstract to you, stay with the specific ones: that is a fine choice.
 
+#### `useLoadingFromDB` was written because a TA pushed for it
+
+The plan was to stop at `useList`. Konstantina asked for the general version, and we wrote it live. While I typed, it was pointed out that the hook no longer knew when to load again, which is how `dbObjectId` became its second parameter. One person types and the other sees the bugs: that is the argument for pair programming.
+
 ## Passing functions
 
 ### A hook gets a function to call later, not the result of calling it now
@@ -266,22 +278,6 @@ useInterval(reload, 10_000);
 `reload`, not `reload()`: the timer gets the function, and calls it every ten seconds.
 
 This version is good enough to start with, but it restarts the timer on every render, because `reload` is a new function each time. [The useRef Hook](The-useRef-Hook.md#a-ref-keeps-the-latest-callback-without-restarting-the-timer) fixes that.
-
-## What came up in the lecture
-
-*Things that happened while this was coded live, rather than things that were planned.*
-
-### The same bug is easier to find once the code is cut into named parts
-
-The lecture started with a Bug Hunt: half the room got a page written as one long component, the other half the same page with its rows extracted into their own components. The bug was the same in both: the *Leave* button called `onShare`. In the long version, one person found it. A week earlier, an AI agent had written exactly that long version for me; it took five or six rounds of "I don't understand this, refactor it" before I could read it, and only then could I ask whether all that complexity was needed at all. Much of it was not.
-
-### `useLoadingFromDB` was written because a TA pushed for it
-
-The plan was to stop at `useList`. Konstantina asked for the general version, and we wrote it live. While I typed, it was pointed out that the hook no longer knew when to load again, which is how `dbObjectId` became its second parameter. One person types and the other sees the bugs: that is the argument for pair programming.
-
-### A hook gets its own file, even when it is five lines long
-
-One of you asked why each hook gets a file in `src/hooks/`. For the same reason components and services have their folders: when you need one, you know where to look, and you can see whether it exists already. A five-line file next to a 300-line component is fine; the file does not care how long it is, only that what is in it belongs together. One `databaseHooks.js` with all of them in it is also fine. Keeping a codebase in order is less like architecture than like cleaning your room.
 
 ## Exam Questions
 
