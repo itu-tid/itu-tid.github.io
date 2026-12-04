@@ -4,7 +4,9 @@ You know how to write a component. The harder question is which ones to write, a
 
 So answer it on the screen instead. Draw boxes around the parts of the running interface, and name each box. It works both ways round: on a screen you have not built yet, and on one that already runs and has grown hard to read.
 
-## Start by drawing boxes on the app you can already see
+## Drawing boxes
+
+### Start by drawing boxes on the app you can already see
 
 Here is the home page of `todo-26`, as it runs after [Pulling Out the Service Layer](Pulling-Out-the-Service-Layer.md):
 
@@ -58,7 +60,7 @@ That is the whole exercise, and it takes two minutes on paper.
 
 > **In todo-26:** `git checkout week-08-components`, and compare `Home.jsx` with the one in `week-08-service-layer`. The two rows moved out into `MyListRow.jsx` and `SharedListRow.jsx`; the rest of the page stayed where it was.
 
-## Two boxes if either half would be useful on its own
+### Two boxes if either half would be useful on its own
 
 It is not about how many parts the thing has. `AddForm` is a text input *and* a button, and it is rightly one box: a button with nothing to submit is useless, and a field with no way to submit it is useless. Two parts, one job.
 
@@ -72,7 +74,7 @@ A name also has to fit every place the thing is used. The form began, in [Forms 
 - `SharedListRow` — draws one list somebody shared with me. One box.
 - `AddForm` — an input and a button, neither any use without the other. Still one box.
 
-### The common way to fail is welding the page's heading into a component that does not need it
+#### The common way to fail is welding the page's heading into a component that does not need it
 
 `todo-26` still has one. `ToDoList` draws the to-dos and the form to add one, and, at the top, the page's title:
 
@@ -111,7 +113,9 @@ Two other signals, both visible on the drawing rather than in the code:
 
 **It matches the data.** Notice that the two kinds of row are the two kinds of thing `App` loads: `lists`, rows of the `List` class, and `memberships`, rows of `ListMember`. One component per kind of row. When the component hierarchy and the data have the same shape, the code is usually easy; when they disagree, something is being forced. Try drawing one `ListRow` for both, and it fills up with `if (membership)`.
 
-## Extracting a component is moving JSX out and naming what it needs
+## Extracting
+
+### Extracting a component is moving JSX out and naming what it needs
 
 Here is `Home` with the shared lists still inline:
 
@@ -154,7 +158,7 @@ The `key` stays behind. It is for the `map`, which tells one row from the next, 
 
 Once it had a name of its own, `membership.get("list")`, said three times, became one `const`. That kind of small tidying is easier once the code is in a box of its own, where you can see all of it at once.
 
-### A component around an input takes what the input takes
+#### A component around an input takes what the input takes
 
 The same move works one level down. `AddForm` used to hold its `<input>` inline, as in [Forms and Controlled Components](../React/Forms-and-Controlled-Components.md):
 
