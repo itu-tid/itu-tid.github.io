@@ -4,7 +4,7 @@ React is a JavaScript **library** for building interactive **single page applica
 
 We build a to-do list as we go. Each section below is the smallest step that makes the previous step's problem go away, so the page reads in the order the app needs — and each one opens by saying what the app does at that point.
 
-## React is a ***component-based*** UI library
+## React is a component-based UI library
 
 ### Everything in React is a component
 

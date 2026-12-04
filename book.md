@@ -24,27 +24,30 @@ Code: [`week-02`](https://github.com/itu-tid/todo-26/tree/week-02)
 
 ## Part II · Moving the data to a server
 
-### 3 · A real database
+### 3 · Backends, and low-code backends
+
+- [Backends and Low-Code Backends](Lectures/Technical/Backend/Backends-and-Low-Code-Backends.md)
+
+### 4 · Replacing localStorage with a real database
 
 Code: [`week-04`](https://github.com/itu-tid/todo-26/tree/week-04)
 
-- [Backends and Low-Code Backends](Lectures/Technical/Backend/Backends-and-Low-Code-Backends.md)
 - [Replacing localStorage with a Real Database](Lectures/Technical/Backend/Backends-Low-Code-Backends-and-the-Parse-Platform.md)
 
-### 4 · Users and permissions
+### 5 · Users and permissions
 
 Code: [`week-05`](https://github.com/itu-tid/todo-26/tree/week-05)
 
 - [Authentication and Authorization in Parse](Lectures/Technical/Backend/Authorization-and-ACL-in-Parse.md)
 
-### 5 · Relationships
+### 6 · Relationships
 
 Code: [`week-05`](https://github.com/itu-tid/todo-26/tree/week-05), then [`week-05-sharing`](https://github.com/itu-tid/todo-26/tree/week-05-sharing)
 
 - [Relationships Between Object Classes](Lectures/Technical/Backend/Relationships-Between-Object-Classes.md)
 - [Sharing a List Is a Many-to-Many Relationship](Lectures/Technical/Backend/Many-to-Many-Sharing-a-List.md)
 
-### 6 · Remote data takes time
+### 7 · Remote data takes time
 
 The bug this chapter names is in the code at [`week-05-sharing`](https://github.com/itu-tid/todo-26/tree/week-05-sharing): the list says *Nothing to do* while it is still loading. The fix arrives with the list page, in the next chapter.
 
@@ -52,13 +55,13 @@ The bug this chapter names is in the code at [`week-05-sharing`](https://github.
 
 ## Part III · Growing the app
 
-### 7 · Pages and routes
+### 8 · Pages and routes
 
 Code: [`week-06-routing`](https://github.com/itu-tid/todo-26/tree/week-06-routing). The new `ListPage` is also where the app finally gets the loading and error states of the previous chapter.
 
 - [Routing in React](Lectures/Technical/Routing/Routing-in-React.md)
 
-### 8 · Organizing the code
+### 9 · Organizing the code
 
 Code: [`week-08-service-layer`](https://github.com/itu-tid/todo-26/tree/week-08-service-layer), then [`week-08-components`](https://github.com/itu-tid/todo-26/tree/week-08-components)
 
@@ -67,23 +70,23 @@ Code: [`week-08-service-layer`](https://github.com/itu-tid/todo-26/tree/week-08-
 - [Finding the Components](Lectures/Technical/Structure/Finding-the-Components.md)
 - [Component-Extraction Cheatsheet](Lectures/Technical/Structure/Component-Extraction-Cheatsheet.md)
 
-### 9 · Libraries
+### 10 · Libraries
 
 - [Libraries](Lectures/Technical/Tooling/Libraries.md)
 
 ## Part IV · In front of real users
 
-### 10 · Installable apps
+### 11 · Installable apps
 
 Code: [`week-11-installable`](https://github.com/itu-tid/todo-26/tree/week-11-installable)
 
 - [Progressive Web Applications](Lectures/Technical/Tooling/Progressive-Web-Applications.md)
 
-### 11 · When users break your app
+### 12 · When users break your app
 
 - [When Users Break Your App](Lectures/Technical/Tooling/When-Users-Break-Your-App.md)
 
-### 12 · The server does the work
+### 13 · The server does the work
 
 Code: [`week-12-cloud-code`](https://github.com/itu-tid/todo-26/tree/week-12-cloud-code)
 
@@ -92,12 +95,12 @@ Code: [`week-12-cloud-code`](https://github.com/itu-tid/todo-26/tree/week-12-clo
 
 ## Part V · React, a level deeper
 
-### 13 · The render loop and custom hooks
+### 14 · The render loop and custom hooks
 
 - [The Render Loop and Stale State](Lectures/Technical/React/The-Render-Loop-and-Stale-State.md)
 - [Custom Hooks](Lectures/Technical/React/Custom-Hooks.md)
 
-### 14 · State shared across a subtree
+### 15 · State shared across a subtree
 
 The second note was not covered in class, and is for reading at home.
 
