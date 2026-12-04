@@ -48,7 +48,7 @@ The initialization configures your react application to connect to
 	- the server (`Parse.serverURL`)
 	- the corresponding app (`YOUR_APP_ID`), because there might be multiple apps on the server
 
-## Creating and Saving An Object to the Database
+## Saving an object
 
 ```js
 import Parse from 'parse';
@@ -120,7 +120,9 @@ function onError(error) {
 
 
 
-## Reading Objects from the Database
+## Reading objects
+
+### A query names a class, adds constraints, and runs with `find()`
 
 The simplest type of query 
 - is created **for a specific class** 
@@ -192,7 +194,9 @@ So the single effect that wrote everything becomes **one call per change**:
 
 We now go through that table one row at a time. All four end up in the same file, `ToDoList.jsx`, in the handlers that are already there.
 
-## Creating: in the handler that adds a to-do
+## The four operations
+
+### Creating: in the handler that adds a to-do
 
 ```jsx
 const TodoItem = Parse.Object.extend("TodoItem");
@@ -215,7 +219,7 @@ What `save()` gives back is a Parse object, and the component has been working w
 
 That `id` also retires something. Until now each to-do got its React key from `crypto.randomUUID()`, a value invented in the browser purely to stop React warning about a list without keys. The database has a better one. `objectId` is unique because the database guarantees uniqueness, it is the same value on every device that loads the list, and it survives a refresh, which a generated key never did. From here on the key in the JSX is the row's real identity instead of a number we made up.
 
-## Reading: once, when the page opens
+### Reading: once, when the page opens
 
 Reading already happened once, when the component mounted — but it happened *while* it mounted:
 
@@ -249,7 +253,7 @@ The empty `[]` is essential: it says *run this once, when the component first ap
 
 Notice what the state now starts as: `useState([])`, an empty list. Not because the list is empty, but because we do not know yet. We will come back to that.
 
-### Why not `useEffect(async () => ...)`
+#### Why not `useEffect(async () => ...)`
 
 Because React reads whatever an effect returns as its **cleanup function** — the thing to call when the component goes away. An `async` function always returns a promise, so React would be handed a promise where it expects a function.
 
@@ -273,7 +277,7 @@ Either is correct. The only rule is that **the effect itself must not be `async`
 
 A footnote if you run the linter: with the function declared outside, `react-hooks/set-state-in-effect` warns about `setTodos`. The warning is wrong — that `setTodos` is behind an `await`, so it is not synchronous — but the rule cannot see through the declaration to find out. Inside the effect it stays quiet; outside, it is noise you should recognise rather than obey.
 
-## Updating: only the field that changed
+### Updating: only the field that changed
 
 Ticking a checkbox means changing one field of one row. We do **not** need to download the row first:
 
@@ -307,7 +311,7 @@ await item.save();                                      // ask it again, to chan
 Two round trips, and the first one downloads a to-do we already have on screen only to throw it away.
 
 
-### A Parse object is not a *copy of a row* but rather a handle to a row.
+#### A Parse object is not a *copy of a row* but rather a handle to a row.
 
 The intuition tells us that a Parse object is a *copy of a row*. It is not. It is a handle to a row. A reference to it. 
 
@@ -315,7 +319,7 @@ An object is a **handle to a row** — and a handle needs only the id. `createWi
 
 The handle has one blind spot, worth knowing before the group project. Because we never read the row, we never learn what it says *now*: `!todo.done` is computed from our own copy, which was accurate when the page loaded. If somebody else has ticked the same to-do since — your flatmate, on their phone, against the same database — you are flipping a value that is already stale. With one person and one list this never bites. With two people writing to the same row, the round trip you saved is the price of being right, and `new Parse.Query(TodoItem).get(id)` is how you pay it.
 
-## Deleting: the same handle, destroyed
+### Deleting: the same handle, destroyed
 
 To destroy a row you need to know *which* row, and nothing else:
 
@@ -328,7 +332,7 @@ async function handleDelete(idToDelete) {
 }
 ```
 
-## The four of them, in one file
+### The four of them, in one file
 
 ```jsx
 import { useState, useEffect } from "react";
@@ -388,7 +392,7 @@ The `useEffect` that used to synchronize the app with `localStorage` is gone, be
 
 The app now works against a real database, and two people opening it see the same list.
 
-## What we have just written has a name: CRUD
+### What we have just written has a name: CRUD
 
 Four operations, and between them they are most of what any application does to its data:
 
