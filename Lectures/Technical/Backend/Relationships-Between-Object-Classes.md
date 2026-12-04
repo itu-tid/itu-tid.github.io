@@ -7,7 +7,9 @@ You need to think ahead about the database model as soon as there is more than o
 1. What are the types of objects in my domain model?
 2. What are the relationships between them?
 
-## The first relationship: a to-do has an owner
+## Owners
+
+### The first relationship: a to-do has an owner
 
 After the authorization lecture every to-do has an ACL that says Ada may read it. Does that mean the database knows the to-do is *Ada's*?
 
@@ -31,7 +33,7 @@ Remember which of the two is the security, though. The query is something *our* 
 
 That does not make the query a mere convenience. It is also the app's logic: it says what this screen is *for*. "My to-dos" should show Ada's to-dos, and it should keep showing only those even on the day an ACL is set wrong, or once lists start being shared with her. The ACL decides what Ada *may* see; the query decides what she *asked* to see.
 
-## The same idea has three names, depending on the context 
+### The same idea has three names, depending on the context 
 
 | In a relational database | In Parse                  | In OO lingo |
 | ------------------------ | ------------------------- | ----------- |
@@ -45,7 +47,9 @@ So **a pointer is Parse's foreign key.** It holds which object in which class, a
 
 A to-do's `owner` field holds a pointer to a `_User`, Parse's built-in class for user accounts.
 
-## To-dos belong to lists
+## Lists
+
+### To-dos belong to lists
 
 A single flat pile of to-dos stops being useful somewhere around thirty items. What people actually want is *Personal*, *Apartment*, *Bachelor project*. Several lists, each with a name.
 
@@ -95,7 +99,9 @@ query.equalTo("list", apartmentList);
 const results = await query.find();
 ```
 
-## Refactoring the schema: the owner moves to the list
+## Refactoring the schema
+
+### Refactoring the schema: the owner moves to the list
 
 Now look at the model again. The list belongs to Ada; every to-do in it belongs to Ada. The `owner` on each to-do says the same thing a hundred times. So the owner moves to the list, and the to-do reaches its owner through it:
 
@@ -172,7 +178,9 @@ const todos = await todoQuery.find();
 
 It works. The page is also getting crowded. That is the problem routing solves, next week.
 
-## A pointer is a foreign key that nobody checks
+## Foreign keys
+
+### A pointer is a foreign key that nobody checks
 
 In your database course, a foreign key came with a promise: the database will not let it point at a row that does not exist. Parse makes no such promise. Delete a list, and its to-dos are still there, each with a `list` pointer to nothing.
 
@@ -180,7 +188,9 @@ If you want the guarantee, you write it yourself, on the server, in a trigger th
 
 
 
-## Sharing a list needs a many-to-many relationship, and it has a note of its own
+## Many-to-many
+
+### Sharing a list needs a many-to-many relationship, and it has a note of its own
 
 A list shared with many people, each of whom has many lists: the next relationship is a different shape, and it is [Sharing a List Is a Many-to-Many Relationship](Many-to-Many-Sharing-a-List.md).
 
