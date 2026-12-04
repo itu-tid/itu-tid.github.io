@@ -12,7 +12,7 @@ Code: [`week-01`](https://github.com/itu-tid/todo-26/tree/week-01)
 
 - [Intro to React](Lectures/Technical/React/Intro-to-React.md)
 
-### 2 · State, forms and effects
+### 2 · State, forms, and saving in the browser
 
 Code: [`week-02`](https://github.com/itu-tid/todo-26/tree/week-02)
 
