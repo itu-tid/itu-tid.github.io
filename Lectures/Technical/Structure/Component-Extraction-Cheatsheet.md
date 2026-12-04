@@ -85,7 +85,7 @@ Nobody writes simple code on the first try. Get the feature working, then refact
 | The page's heading inside `ToDoList`                           | The list cannot be drawn without the title, nor the title with anything else | The page draws the heading; `ToDoList` draws the list                                                                         |
 | A component for every `<div>`                                  | Clutter, for nothing                                                         | The [stopping rule](Finding-the-Components.md#start-by-drawing-boxes-on-the-app-you-can-already-see): extract when it repeats |
 
-## For a deeper dive
+## References
 
 - [React Code Quality](Component-Extraction-Guide.md): a longer worked example, on a different app
 - [Semantic JSX](https://mxb.dev/blog/semantic-jsx/): the argument for naming what a block *is*
