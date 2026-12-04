@@ -2,7 +2,9 @@
 
 **The app now.** Add pushes a task onto the array — and nothing appears on screen. The variable really did change; the screen simply does not care. That failure is the whole argument for state, so it is worth running before you read on.
 
-## Every component can store local state 
+## Local state
+
+### Every component can store local state 
 
 The difference from props is **ownership**. Props arrive from the parent and the component may only read them; state belongs to the component itself, which is the only thing that can change it. Props are what you were given; state is what you keep.
 
@@ -33,7 +35,7 @@ function TodoList() {
 
 The array grows. The console proves it. The screen ignores you completely, because nothing told React that anything happened — it only re-runs your component when you ask it to, and pushing onto a variable is not asking.
 
-## State comes from `useState`
+### State comes from `useState`
 
 The `useState` hook:
 - takes an **initial** value
