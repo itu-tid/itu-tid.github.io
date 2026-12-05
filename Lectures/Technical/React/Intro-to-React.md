@@ -2,7 +2,7 @@
 
 React is a JavaScript library for building interactive web applications. The idea underneath it is older than React and will outlive it: **the screen is a function of the data**.
 
-Just as in a spreadsheet, where the content of a formula cell is a function of other data cells, and when those data cells change, the formula cell changes, it is the same thing with React: a component changes whenever the data it depends on changes. Spreadsheets are the original *reactive programming*. React is the most popular web version.
+In a spreadsheet, the content of a formula cell is a function of other data cells, and when those data cells change, the formula cell changes. In React, a component is a function of the data it depends on, and it is redrawn when that data changes. Spreadsheets are the original *reactive programming*. React is the most popular web version.
 
 Another way to look at it is in terms of **imperative** vs **declarative** programming. You write functions that say what the page should look like for the data you have, and React draws it whenever you tell it the data has changed. The distinction between imperative and declarative programming is that in imperative programming you tell the computer what to do step by step and in declarative you tell it what you want to see and it decides how to get there.
 
