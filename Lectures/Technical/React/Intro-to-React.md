@@ -35,15 +35,11 @@ It is a plain JavaScript function. What it returns looks like HTML but is not th
 
 ### The markup is called JSX, and it is a little stricter than HTML
 
-The HTML-like part is called **JSX** (JavaScript + XML).
-
-JSX looks like HTML but is a little stricter: a component returns a single element, which is why the examples wrap theirs in `<>…</>`, and every tag must be closed. The compiler names each rule the first time you break it, and [the appendix](#appendix-jsxs-rules) lists them.
+The HTML-like part is called **JSX** (JavaScript + XML). It looks like HTML but is a little stricter: a component returns a single element, which is why the examples wrap theirs in `<>…</>`, and every tag must be closed. The compiler names each rule the first time you break it, and [the appendix](#appendix-jsxs-rules) lists them.
 
 ### Curly braces put any JavaScript expression into the markup
 
-**The app now.** The heading names the list's owner: *To Do List for Anna*. The name has to come from JavaScript, and it has to land inside the markup.
-
-Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is inside is evaluated and its value goes where the braces are, as text or as an attribute value:
+Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is inside is evaluated and its value goes where the braces are, as text or as an attribute value. In the following example we define the name of the to-do list's owner in a separate variable that we pass to the JSX:
 
 ```jsx
 const firstName = "Anna";
@@ -52,24 +48,23 @@ const h1Style = { color: "deeppink", backgroundColor: "white" };
 return (
   <>
     <h1 style={h1Style}>To Do List for {firstName}</h1>
-    <p>{todos.length} things to do</p>
+    <ul>
+      <li>Buy milk</li>
+      <li>Book the dentist</li>
+    </ul>
   </>
 );
 ```
 
-An attribute given in braces takes no quotes: `style={h1Style}`, not `style="{h1Style}"`.
+### "Double curlies" are an object written in place
 
-### Double "curlies" are an object inside the braces
-
-You will often see `{{ … }}`. It is not new syntax: the outer pair is the window into JavaScript, the inner pair is an object literal written inside it.
+You will often see `{{ … }}`. It is not new syntax: the outer pair is the window into JavaScript, the inner pair is an object defined inside it. The CSS style of a component can be defined in place as an object.
 
 ```jsx
 <div style={{ backgroundColor: "palegreen" }}>...</div>
 ```
 
 ## Props
-
-**The app now.** Anna has a list, and Konstantina needs one too. Copying the whole component and changing the name would mean two components to keep in step.
 
 ### Props are a component's parameters
 
@@ -80,7 +75,9 @@ function ToDoList({ firstName, todos }) {
   return (
     <>
       <h1>To Do List for {firstName}</h1>
-      <ul>...</ul>
+      <ul>
+          // ...
+      </ul>
     </>
   );
 }
