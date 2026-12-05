@@ -155,7 +155,7 @@ Many web frameworks keep the markup in a separate template file with its own sma
 
 ## Children
 
-### Sometimes you want to pass markup to a component
+### Sometimes you want to pass JSX to a component
 
 Say we want to draw a frame with a title around some content. A first try takes the content as an ordinary prop:
 
@@ -176,11 +176,11 @@ function Card({ title, text }) {
 
 That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, you are stuck: a component does not fit in a string. You would add a `todos` prop, then a `firstName` prop, and the card would slowly learn about everything that might ever go in it.
 
-### `children` carries markup the component only has to place
+### `children` carries JSX the component only has to place
 
-When a component wraps some JSX, that is available inside of it as the `children` parameter, alongside the `props`. 
+When a component wraps some JSX, that is available inside of it as the `children` parameter, alongside the `props`.
 
-We can say that `children` passes **markup** to the component: everything written between the component's opening and closing tags.
+We can say that `children` passes **JSX** to the component: everything written between the component's opening and closing tags.
 
 With `children`, the component stops describing its content and only describes its *frame*:
 
@@ -206,7 +206,7 @@ function Card({ title, children }) {
 `Card` does not know whether it holds a to-do list or a paragraph. It knows it has a title and a frame to draw around whatever it is handed. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`.
 
 > **The rule of thumb.** If it is data the component needs to *use* (a name, a count, a
-> list of to-dos), make it a prop. If it is markup the component only needs to *place*, use `children`.
+> list of to-dos), make it a prop. If it is JSX the component only needs to *place*, use `children`.
 
 ## Events
 
