@@ -98,7 +98,7 @@ function ToDoList(props) {
 }
 ```
 
-### Using the destructuring JS syntax allows us to write more readable components
+### Destructuring makes components more readable
 
 In JavaScript, destructuring extracts properties from an object by the name of their key.
 
