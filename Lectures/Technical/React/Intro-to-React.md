@@ -100,7 +100,7 @@ function ToDoList(props) {
 
 ### Props are passed by name, not by position
 
-Destructuring in JavaScript takes an object apart into variables, right in the signature. Applied to the props, it lets us practically pass parameters by name:
+Destructuring allows us to write code that looks like we have named parameters. In other languages, named parameters are a feature of the language. In JavaScript, destructuring extracts properties from an object by the name of their key, and in practice has the same effect:
 
 ```jsx
 function ToDoList({ firstName, todos }) {
