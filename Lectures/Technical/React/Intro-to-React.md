@@ -64,6 +64,7 @@ You will often see `{{ … }}`. It is not new syntax: the outer pair is the wind
 <h1 style={{ backgroundColor: "palegreen" }}>...</h1>
 ```
 
+<div class="page-break"></div>
 ## Props
 
 ### Props are a component's parameters
@@ -130,9 +131,7 @@ function ToDoList({ firstName, todos }) {
     <>
       <h1>To Do List for {firstName}</h1>
       <ul>
-        {todos.map((text, index) => (
-          <li key={index}>{text}</li>
-        ))}
+        {todos.map((todo) => <li key={todo}>{todo}</li>)}
       </ul>
     </>
   );
@@ -153,11 +152,9 @@ Many web frameworks keep the markup in a separate template file with its own sma
 
 ### A key tells React which item is which
 
-When the data changes, React draws the list again and compares the new description with the old one, so that it changes only what differs. To compare, it has to know which new row corresponds to which old one, and the `key` is how it knows. A key must be unique among its siblings and must stay with its item: a database id is the usual choice. Leave it out and React warns you in the console.
+When the data changes, React draws the list again and compares the new description with the old one, so that it changes only what differs. To compare, it has to know which new row corresponds to which old one, and the `key` is how it knows. Leave it out and React warns you in the console.
 
-The code above uses the array **index**, which is what everyone reaches for. While each row is nothing but text, it is fine. It stops being fine when a row holds something of its own: text typed into an input on that row, or which input has the cursor. Delete the first of three rows and the row that was index 1 becomes index 0, so React concludes that "the row with key 0 changed its text" rather than "the first row is gone", and whatever the old first row was holding stays behind on the row that took its place.
-
-An index describes a *position*; a key should describe an *identity*. The to-do items get real ids of their own in the next chapter, when they can be added and removed.
+A key must be **unique** among its siblings. The code above uses the to-do's text as its key, which works as long as no two to-dos have the same text. Add a second "Buy milk" and React warns about two children with the same key, and can no longer tell them apart. A key names an *identity*, so each to-do will get a real id of its own in the next chapter, when items can be added and removed.
 
 <div class="page-break"></div>
 ## Children
@@ -313,7 +310,7 @@ App
 
 ### 1. Why is the markup of a React component written inside the JavaScript rather than in a separate template?
 
-### 2. Why does React need a `key` when it renders a list? When is the array index not good enough?
+### 2. Why does React need a `key` when it renders a list? Why must keys be unique?
 
 ### 3. When would you pass content to a component as `children` rather than as a prop?
 
