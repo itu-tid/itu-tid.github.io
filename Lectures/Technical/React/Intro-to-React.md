@@ -160,7 +160,6 @@ Many web frameworks keep the markup in a separate template file with its own sma
 Say we want to draw a frame with a title around some content. A first try takes everything as ordinary props: the title and the content as strings, and the style as an object:
 
 ```jsx
-
 function Card({ title, text, style }) {
   return (
     <section style={style}>
@@ -177,22 +176,18 @@ function Card({ title, text, style }) {
 />
 ```
 
-That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, it is not possible: a component does not fit in a string. 
-
-Sometimes a component, does not want to know the details of the content. 
+That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, it does not fit: a component is not a string.
 
 ### A component does not always know up front what it will contain
 
-When a component wraps some JSX, that is available inside of it as the `children` parameter, alongside the `props`.
+A `Card` should not know whether it holds a to-do list or a paragraph. It knows it has a title and a frame to draw around whatever it is handed.
 
-We can say that `children` passes **JSX** to the component: everything written between the component's opening and closing tags.
-
-With `children`, the component stops describing its content and only describes its *frame*:
+React has a prop for exactly this: `children` passes **JSX** to the component, everything written between the component's opening and closing tags. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`, a prop like any other.
 
 ```jsx
 function Card({ title, children }) {
   return (
-    <section style={cardStyle}>
+    <section style={{ border: "1px solid gray", padding: "1em" }}>
       <h2>{title}</h2>
       {children}
     </section>
@@ -208,7 +203,11 @@ function Card({ title, children }) {
 </Card>
 ```
 
-`Card` does not know whether it holds a to-do list or a paragraph. It knows it has a title and a frame to draw around whatever it is handed. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`.
+### Making a component into a frame
+
+With `children`, the component stops describing its content and only describes its *frame*. Think of a picture frame: whoever makes the frame decides its wood, its color and its size, but not which picture goes in it. That is decided later, by whoever hangs the picture.
+
+`Card` is split the same way. The border, the padding and the title are `Card`'s own: they look the same wherever a card appears, and if you change them, every card changes. What goes inside belongs to the component that *uses* the card: above, `App` puts a to-do list in one card and a sentence in the other, and `Card`'s code did not change at all. You could put a component in it tomorrow that does not exist today.
 
 > **The rule of thumb.** If it is data the component needs to *use* (a name, a count, a
 > list of to-dos), make it a prop. If it is JSX the component only needs to *place*, use `children`.
