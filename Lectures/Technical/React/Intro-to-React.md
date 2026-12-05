@@ -1,8 +1,12 @@
 # Introduction to React
 
-React is a JavaScript library for building interactive web applications. The idea underneath it is older than React and will outlive it: **the screen is a function of the data**. You do not change the page by hand. You write functions that say what the page should look like for the data you have, and React draws it, and draws it again when the data changes.
+React is a JavaScript library for building interactive web applications. The idea underneath it is older than React and will outlive it: **the screen is a function of the data**.
 
-This chapter builds the first version of the class app, a to-do list manager, out of such functions. Each section is the smallest step that solves the problem the previous one left.
+Just as in a spreadsheet, where the content of a formula cell is a function of other data cells, and when those data cells change, the formula cell changes, it is the same thing with React: a component changes whenever the data it depends on changes. Spreadsheets are the original *reactive programming*. React is the most popular web version.
+
+Another way to look at it is in terms of **imperative** vs **declarative** programming. You write functions that say what the page should look like for the data you have, and React draws it whenever you tell it the data has changed. The distinction between imperative and declarative programming is that in imperative programming you tell the computer what to do step by step and in declarative you tell it what you want to see and it decides how to get there.
+
+This chapter builds the first version of the class app, a to-do list manager, out of such functions.
 
 <div class="page-break"></div>
 ## Components
