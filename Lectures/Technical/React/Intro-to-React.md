@@ -160,9 +160,11 @@ Many web frameworks keep the markup in a separate template file with its own sma
 Say we want to draw a frame with a title around some content. A first try takes the content as an ordinary prop:
 
 ```jsx
+const cardStyle = { border: "1px solid gray", padding: "1em" };
+
 function Card({ title, text }) {
   return (
-    <section style={{ border: "1px solid gray", padding: "1em" }}>
+    <section style={cardStyle}>
       <h2>{title}</h2>
       <p>{text}</p>
     </section>
@@ -183,7 +185,7 @@ With `children`, the component stops describing its content and only describes i
 ```jsx
 function Card({ title, children }) {
   return (
-    <section style={{ border: "1px solid gray", padding: "1em" }}>
+    <section style={cardStyle}>
       <h2>{title}</h2>
       {children}
     </section>
