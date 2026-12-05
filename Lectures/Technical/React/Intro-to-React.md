@@ -15,7 +15,7 @@ This chapter builds the first version of the class app, a to-do list manager, ou
 Here is a component that shows a to-do list with two items:
 
 ```jsx
-export default function ToDoList() {
+function ToDoList() {
   return (
     <>
       <h1>To Do List for Ada</h1>
@@ -387,8 +387,9 @@ App
 2. How are props like a function's parameters?
 3. What does destructuring do, and why does it make a component easier to read?
 4. When would you pass content to a component as `children` rather than as an ordinary prop?
-5. What is the difference between `onClick={handleAdd}` and `onClick={handleAdd()}`?
-6. Why is React called *reactive*? What do a spreadsheet and a component have in common?
+5. How does a component respond to a click, and what does the handler receive?
+6. What is the difference between `onClick={handleAdd}` and `onClick={handleAdd()}`?
+7. Why is React called *reactive*? What do a spreadsheet and a component have in common?
 
 ## References
 
