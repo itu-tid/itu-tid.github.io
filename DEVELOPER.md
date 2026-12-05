@@ -50,6 +50,8 @@ That leaves exactly one gap: edit the syllabus in the vault and never commit any
 
 ## PDF chapters
 
+**Frozen since 5 December 2026.** The weekly chapters are what the 2026 students were given, and they must not change under them. They were rebuilt once more from `f5c736b`, the last commit before the book, published, and `git-hooks/post-commit` was retired. The notes go on changing, but only the book (below) shows the changes. Everything in this section describes how the weekly chapters were made, for when a new term needs them again.
+
 One PDF per week, for linking from learnIT, built from the same notes the syllabus names:
 
 ```bash
