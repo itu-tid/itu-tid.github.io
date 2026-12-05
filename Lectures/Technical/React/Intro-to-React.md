@@ -1,187 +1,127 @@
 # Introduction to React
 
-React is a JavaScript **library** for building interactive **single page applications**. We will talk about what Single Page Applications are and how they work in a different chapter. Also about **libraries** vs **frameworks**. For now, we want to be simple users of react and we'll start doing a very simple application with it. 
+React is a JavaScript library for building interactive web applications. The idea underneath it is older than React and will outlive it: **the screen is a function of the data**. You do not change the page by hand. You write functions that say what the page should look like for the data you have, and React draws it, and draws it again when the data changes.
 
-The app we build is a to-do list manager. Each section below is the smallest step that makes the previous step's problem go away, so the page reads in the order the app needs. 
-
+This chapter builds the first version of the class app, a to-do list manager, out of such functions. Each section is the smallest step that solves the problem the previous one left.
 
 <div class="page-break"></div>
 ## Components
 
-### Everything in React is a component
+### The screen is a tree of components
 
-A button is a component. A list row is a component. So is the whole page. You build a screen by nesting small ones inside bigger ones, and there is no other unit. It is *"turtles all the way down"*.
+A list row is a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
 
-### Components are **JS functions** that return JSX elements
+### A component is a function that returns a description of the screen
 
-The following is a React component that renders a task list with two items inside of it. 
+Here is a component that shows a to-do list with two items:
 
 ```jsx
-export default function TodoList() {
+export default function ToDoList() {
   return (
     <>
       <h1>My To-Do</h1>
-      
       <ul>
         <li>Buy milk</li>
-        <li>Buy coffee</li>
+        <li>Book the dentist</li>
       </ul>
     </>
   );
 }
 ```
 
-As you can see, the component is a JavaScript function that returns something that looks like HTML. The name of the function is capitalized — React uses that to tell your components apart from built-in tags like `<ul>`, so `todoList` would not work.
+It is a plain JavaScript function. What it returns looks like HTML but is not the page itself; it is a *description* of what the page should contain, and React turns the description into the page.
+
+> **In React:** a component's name starts with a capital letter. That is how React tells your components (`<ToDoList>`) apart from built-in tags (`<ul>`), so `toDoList` would not work.
 
 ## JSX
 
-### JSX is a combination of JS and HTML: markup written inside JavaScript
+### Markup is written inside the code, not in a separate template
 
-JSX is acronym for JavaScript + XML. And XML is a language like HTML but more generic. 
+The HTML-like part is called **JSX** (JavaScript + XML). Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
 
-JSX lets you describe a user interface declaratively, inside Javascript itself, rather than in a separate template file.
+The browser never sees JSX. A build step translates every tag into an ordinary function call before the code runs, so `<h1>My To-Do</h1>` ends up as roughly `createElement("h1", null, "My To-Do")`.
 
-JSX 
-- is syntax extension for Javascript that
-- has the full power of JS 
-- is template-like because it looks like other front-end JS frameworks (e.g., [Vue templates](https://www.freecodecamp.org/news/reacts-jsx-vs-vue-s-templates-a-showdown-on-the-front-end-b00a70470409/)) and server-side rendering frameworks (e.g. Jinja for Flask, Moustache)
-- JSX is **transpiled** to Javascript
+### JSX is stricter than HTML
 
+Because each tag becomes a function call, and a function returns one value, **a component returns a single element**:
 
-### JSX has a **stricter syntax than HTML**
-#### A component can only ever return a single JSX tag 
-
-Otherwise, [you get an error](https://react.dev/learn/writing-markup-with-jsx#1-return-a-single-root-element).
-
-```js
-// This won't work - multiple top-level elements
+```jsx
+// does not compile: two elements side by side
 return (
-  <h1>Title</h1>
-  <p>Paragraph</p>
+  <h1>My To-Do</h1>
+  <ul>...</ul>
 );
 
-// This works but adds unnecessary <div>
-return (
-  <div>
-    <h1>Title</h1>
-    <p>Paragraph</p>
-  </div>
-);
-
-// This works without extra DOM node
+// one element: a fragment around both
 return (
   <>
-    <h1>Title</h1>
-    <p>Paragraph</p>
+    <h1>My To-Do</h1>
+    <ul>...</ul>
   </>
 );
 ```
-`<>…</>` is called a **fragment**: a wrapper that groups elements without adding anything to the page. Use it whenever you need a single parent but do not want a real `<div>` in the output.
-#### Tags must [always be closed](https://react.dev/learn/writing-markup-with-jsx#2-close-all-the-tags) 
 
-### JSX converts most HTML and CSS attributes to camelCase 
-#### HTML event handlers, e.g. `onclick` becomes `onClick`
-#### CSS attributes, e.g. `background-color` becomes `backgroundColor`
-#### Special JS keyword `class` becomes `className`
+`<>…</>` is a **fragment**: it groups elements without adding anything to the page. A `<div>` would work too, but it puts a real, useless element in the output.
 
-Two [minor exceptions](https://react.dev/learn/writing-markup-with-jsx#3-camelcase-salls-most-of-the-things) from this rule.
+> **In React:** the other differences from HTML are small and the error messages name them. Every tag must be closed (`<img />`, `<br />`). Attributes are camelCase: `onclick` is `onClick`, and the CSS property `background-color` is `backgroundColor`. And `class`, a reserved word in JavaScript, is written `className`.
 
 ## JavaScript inside JSX
 
-**The app now.** The heading counts: *My To-Do (3)*. The number has to come from JavaScript, and it has to land inside the markup.
+**The app now.** The heading names the list's owner: *To Do List for Anna*. The name has to come from JavaScript, and it has to land inside the markup.
 
-Curly brackets to escape JS inside JSX can be used in three ways
-### Curly braces put a JavaScript value into text
+### Curly braces put any JavaScript expression into the markup
 
-```js
+Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is inside is evaluated and its value goes where the braces are, as text or as an attribute value:
+
+```jsx
+const firstName = "Anna";
+const h1Style = { color: "deeppink", backgroundColor: "white" };
+
 return (
   <>
-    <h1>Hello {user.firstName + " " + user.lastName}</h1>
-    <p>Today is: {todaysDate}</p>
+    <h1 style={h1Style}>To Do List for {firstName}</h1>
+    <p>{todos.length} things to do</p>
   </>
 );
 ```
 
-### Curly braces replace the quotes around an attribute value
-```js
-return (
-  <img
-    className="avatar"
-    src={user.imageUrl}
-  />
-);
+An attribute given in braces takes no quotes: `style={h1Style}`, not `style="{h1Style}"`.
 
-```
+### Double curlies are an object inside the braces
 
-### An object inside the curlies needs a second pair
+You will often see `{{ … }}`. It is not new syntax: the outer pair is the window into JavaScript, the inner pair is an object literal written inside it.
 
-An object *inside* the braces — so `{{ }}`, which is one pair for the JS and one for the object. See [double curlies](https://react.dev/learn/javascript-in-jsx-with-curly-braces#using-double-curlies-css-and-other-objects-in-jsx).
-```js
-export default function TodoList() {
-  return (
-    <ul style={{
-		  backgroundColor: 'black',
-	      color: 'pink'
-	    }}>
-      <li>Improve the videophone</li>
-      <li>Prepare aeronautics lectures</li>
-      <li>Work on the alcohol-fuelled engine</li>
-    </ul>
-  );
-}
-
+```jsx
+<div style={{ backgroundColor: "palegreen" }}>...</div>
 ```
 
 ## Props
 
-**The app now.** One `<TodoItem text="Buy milk" />`. Writing a second one by hand would mean copying the whole component, so it has to take its text from outside.
+**The app now.** Anna has a list, and Konstantina needs one too. Copying the whole component and changing the name would mean two components to keep in step.
 
-### A component is a function
+### Props are a component's parameters
 
-Functions can be parameterized, so components should be parameterizable too.
-
-### Parameters are called `props`
-- the term very likely comes from properties
-
-### Props are passed like HTML attributes
-
-- In the moment when the *props* are [passed to the component](https://react.dev/learn/passing-props-to-a-component#step-1-pass-props-to-the-child-component), they *look* like HTML attributes -- have the same syntax
-
-### Props arrive as one object
-- In the component definition the props are accessed as either
-	- a single function parameter named `props`
-	- a destructured dictionary
-
-### Destructuring names the props in the signature
-
-Naming the props you expect in the signature itself — [destructuring](https://react.dev/learn/passing-props-to-a-component#step-2-read-props-inside-the-child-component) — makes the component easier to read and to write.
-
-Here is our to-do row, written both ways:
+A component is a function, so it takes its data the way a function does: as parameters. In React they are called **props** (from *properties*). You pass them like HTML attributes, and the component receives all of them as one object, which you usually take apart in the signature:
 
 ```jsx
-// the props object, whole
-function TodoItem(props) {
-  return <li className="todo-item">{props.text}</li>;
+function ToDoList({ firstName, todos }) {
+  return (
+    <>
+      <h1>To Do List for {firstName}</h1>
+      <ul>...</ul>
+    </>
+  );
 }
 
-// destructured — the version we will use from here on
-function TodoItem({ text }) {
-  return <li className="todo-item">{text}</li>;
-}
+<ToDoList firstName="Anna" todos={["Call the landlord", "Book the dentist"]} />
+<ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
 ```
 
-Both are the same component. The second says, in its own signature, exactly which props it expects — so you can tell what it needs without reading the body. Used like this:
+One component, two lists, because the data now comes from outside. Taking the props apart in the signature (`{ firstName, todos }`, called *destructuring*) has a second benefit: the first line of the component says exactly what it needs, so you can use it without reading its body. The other way to write it, `function ToDoList(props)` with `props.firstName` inside, works the same.
 
-```jsx
-<TodoItem text="Buy milk" />
-<TodoItem text="Call the landlord" />
-```
+### `children` carries markup the component only has to place
 
-Which is already tedious for two items, and impossible for a list that changes while the app is running. That is the next section.
-
-### The `children` prop carries the markup between the tags
-
-Props pass **data** into a component. `children` passes **markup** into it — everything written between the opening and closing tags.
+Props pass **data** into a component. `children` passes **markup**: everything written between the component's opening and closing tags.
 
 Start without it. A panel that takes its content as an ordinary prop:
 
@@ -198,9 +138,9 @@ function Panel({ title, text }) {
 <Panel title="Today" text="Nothing due." />
 ```
 
-That works exactly as long as the content is one string. The moment you want a list inside the panel, or a button, or another component, you are stuck: you cannot put a `<ul>` inside a string. You would end up adding `items`, then `buttonLabel`, then `showIcon`, and the panel would slowly learn about everything that might ever go in it.
+That works exactly as long as the content is one string. The moment you want a list inside the panel, or a button, you are stuck: a `<ul>` does not fit in a string. You would add an `items` prop, then `buttonLabel`, then `showIcon`, and the panel would slowly learn about everything that might ever go in it.
 
-`children` is the way out. The component stops describing its content and only describes its *frame*:
+With `children`, the component stops describing its content and only describes its *frame*:
 
 ```jsx
 function Panel({ title, children }) {
@@ -211,11 +151,7 @@ function Panel({ title, children }) {
     </section>
   );
 }
-```
 
-Now the same component takes anything:
-
-```jsx
 <Panel title="Today">
   <ul>
     <li>Buy milk</li>
@@ -229,106 +165,85 @@ Now the same component takes anything:
 </Panel>
 ```
 
-Note what `Panel` does **not** know: that there is a list, that there is a button, that either exists. It knows it has a title and a frame to draw around whatever it was handed. That is the whole idea, and it is why almost every layout component you write — containers, cards, modals, page wrappers — ends up taking `children`.
+`Panel` does not know that there is a list, or a button. It knows it has a title and a frame to draw around whatever it is handed. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`.
 
-> **The rule of thumb.** If it is data the component needs to *use* — a title, a count, a
-> user — make it a prop. If it is markup the component only needs to *place*, use `children`.
+> **The rule of thumb.** If it is data the component needs to *use* (a title, a count, a
+> user), make it a prop. If it is markup the component only needs to *place*, use `children`.
 
 ## Lists
 
-**The app now.** Three items, drawn from an array rather than typed out: the array is the app, and the screen is a picture of it.
+**The app now.** The items are no longer typed into the markup. They are an array, and the screen is a picture of it.
 
-Most applications sooner or later rely on lists of things that you want to process.
-
-### Lists are rendered with `array.map()`
-
-Our three hardcoded `<TodoItem />`s become one array and one `map`:
+### A list on the screen is an array mapped to elements
 
 ```jsx
-const todos = ["Buy milk", "Call the landlord", "Book the dentist"];
-
-function TodoList() {
-  return (
-    <ul>
-      {todos.map((text, index) => (
-        <TodoItem key={index} text={text} />
-      ))}
-    </ul>
-  );
-}
-```
-
-`map` turns an array of **strings** into an array of **JSX elements**, and React renders an array of elements by rendering each one. That is the whole mechanism. Add a fourth string to `todos` and a fourth row appears; nothing else has to change.
-
-### Every item needs a `key`
-- must be unique **among its siblings**
-- can be the database ID, UUID, or anything else stable
-- it is how React tells the items apart between renders — without it, it cannot know whether you added a row, removed one, or reordered them
-- if you don't do this, your console fills up with warnings
-
-We are using the array **index** above, which is what everyone reaches for. While each row is nothing but text, it is genuinely fine: delete a row and React re-renders the list correctly, and you will see nothing wrong.
-
-It stops being fine the moment a row holds something of its own that React is expected to keep — text typed into an input on that row, which input has the cursor in it, a checkbox the row tracks itself. Then the key is how React decides *which row is which* between renders, and an index is a lie about that. Delete the first of three and the row that was index 1 becomes index 0, so React reads it as "the thing with key 0 changed its text" rather than "the first thing is gone" — and whatever the old row 0 was holding stays behind on the row that took its place.
-
-Put an input on every row and delete from the middle, and you can watch it happen. Until then the reason to give each to-do a real id of its own is a simpler one, and it arrives next week.
-
-Nice examples of rendering lists and filtering at: *Describing the UI* > [Rendering Lists](https://react.dev/learn/rendering-lists). Also nice exercises at the bottom of the page.
-
-## Events
-
-**The app now.** An **Add** button that does nothing at all. Making it do something is the next two sections.
-
-### Interactive apps handle events
-
-Click, type, mouse move, touch. Responding to these is the main job of a UI.
-
-### Event handlers are defined inside components
-### Handlers usually have names starting with `handle`
-### Built-in elements come with built-in events
-
-Associating event handlers with events is done with the attribute in curly brackets syntax, as above. (See [onClick example](https://react.dev/learn/responding-to-events#adding-event-handlers).)
-
-Our button, doing nothing useful yet:
-
-```jsx
-function TodoList() {
-  function handleAdd() {
-    console.log("Add was clicked");
-  }
-
+function ToDoList({ firstName, todos }) {
   return (
     <>
+      <h1>To Do List for {firstName}</h1>
       <ul>
-        {todos.map((text, index) => <TodoItem key={index} text={text} />)}
+        {todos.map((text, index) => (
+          <li key={index}>{text}</li>
+        ))}
       </ul>
-      <button onClick={handleAdd}>Add</button>
     </>
   );
 }
 ```
 
-#### Passing a function, not calling it
+`map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Add a string to `todos` and a row appears; nothing else has to change.
+
+### A key tells React which item is which
+
+When the data changes, React draws the list again and compares the new description with the old one, so that it changes only what differs. To compare, it has to know which new row corresponds to which old one, and the `key` is how it knows. A key must be unique among its siblings and must stay with its item: a database id is the usual choice. Leave it out and React warns you in the console.
+
+The code above uses the array **index**, which is what everyone reaches for. While each row is nothing but text, it is fine. It stops being fine when a row holds something of its own: text typed into an input on that row, or which input has the cursor. Delete the first of three rows and the row that was index 1 becomes index 0, so React concludes that "the row with key 0 changed its text" rather than "the first row is gone", and whatever the old first row was holding stays behind on the row that took its place.
+
+An index describes a *position*; a key should describe an *identity*. The to-do items get real ids of their own in the next chapter, when they can be added and removed.
+
+## Events
+
+**The app now.** An **Add** button that does nothing yet.
+
+### A handler is a function you hand over, not one you call
+
+Clicks, keystrokes and touches are events, and responding to them is most of what a user interface does. You respond by giving an element a function to call when the event happens, usually defined inside the component and named `handle…`:
 
 ```jsx
-<button onClick={handleAdd}>Add</button> // hands React the function
+function ToDoList({ firstName, todos }) {
+  function handleAdd() {
+    console.log("we should add a new item");
+  }
+
+  return (
+    <>
+      <ul>...</ul>
+      <button onClick={handleAdd}>Add New Task</button>
+    </>
+  );
+}
+```
+
+The braces hold the function itself, not a call to it:
+
+```jsx
+<button onClick={handleAdd}>Add</button>   // hands React the function
 <button onClick={handleAdd()}>Add</button> // calls it now, hands React the result
 ```
 
-The second one runs `handleAdd` while the component is *rendering*, before anybody has clicked anything, and gives `onClick` whatever it returned — usually `undefined`. If your handler fires once on load and never again, this is why.
+The second one runs `handleAdd` while the component is being drawn, before anybody has clicked, and gives `onClick` whatever it returned, usually `undefined`. If a handler fires once on load and never again, this is why.
 
-### Handlers receive an event object
+### A handler receives an event object
 
-The `event` argument details info about what just happened.
-- Sometimes you can ignore it,
-- Sometimes you inspect it to learn about the event (e.g. mouse position, element that was clicked, etc. )
+The handler is called with an `event` argument describing what happened: which element was clicked, where the mouse was, which key was pressed. Often you can ignore it.
 
 <!-- lecture 1 stopped here; state and bubbling opened lecture 2 -->
 
-### Events bubble up the DOM tree
+### Events bubble up from the element to its ancestors
 
-If you have an `onClick` handler on both a button and a containing div, both will be handled in sequence, from the inner one outwards.
+An event on an element is also an event on everything that contains it. If a button and the row around it both have an `onClick`, a click on the button runs both, the inner one first.
 
-You meet this for real the moment each row gets a delete button:
+You meet this as soon as each row gets a delete button:
 
 ```jsx
 <li onClick={() => toggleDone(id)}>
@@ -337,15 +252,13 @@ You meet this for real the moment each row gets a delete button:
 </li>
 ```
 
-Click the **×** and *both* handlers fire — the button's, then the row's — so the item is deleted and the row you just deleted is also toggled. `e.stopPropagation()` inside the delete handler is the fix, and it is much easier to remember once you have watched it happen. [See event propagation example](https://react.dev/learn/responding-to-events#event-propagation).
-
-- Sometimes you can change the behavior of the event by calling `stopPropagation` or `preventDefault` on the event object. [example of stop propagation](https://react.dev/learn/responding-to-events#stopping-propagation) and of [preventing default behavior](https://react.dev/learn/responding-to-events#preventing-default-behavior).
+Click the **×** and both handlers run: the item is deleted, and the row you just deleted is also toggled. Calling `event.stopPropagation()` in the button's handler stops the event there. Its sibling, `event.preventDefault()`, stops the browser's own reaction to an event, such as a form reloading the page when it is submitted; it comes back in the next chapter.
 
 ## Exam Questions
 
 ### 1. What is JSX and how does it differ from HTML?
 
-### 2. Why do we need to use a `key` attribute when rendering lists in React?
+### 2. Why does React need a `key` when it renders a list? When is the array index not good enough?
 
 ### 3. What is wrong with this component?
 ```js
@@ -357,19 +270,20 @@ function Greeting() {
 }
 ```
 
- 
+### 4. When would you pass content to a component as `children` rather than as a prop?
 
+### 5. What is the difference between `onClick={handleAdd}` and `onClick={handleAdd()}`?
 
 ## References
 
-Read up from the [react.dev](https://react.dev) documentation site, the following:
+From the [react.dev](https://react.dev) documentation:
 
 - Describing the UI
 	- [Your First Component](https://react.dev/learn/your-first-component)
 	- [Writing Markup with JSX](https://react.dev/learn/writing-markup-with-jsx)
-	- [JS in JSX](https://react.dev/learn/javascript-in-jsx-with-curly-braces)
-	- [Passing Props](https://react.dev/learn/passing-props-to-a-component)
-	- [Rendering Lists](https://react.dev/learn/rendering-lists)
+	- [JavaScript in JSX with Curly Braces](https://react.dev/learn/javascript-in-jsx-with-curly-braces)
+	- [Passing Props to a Component](https://react.dev/learn/passing-props-to-a-component)
+	- [Rendering Lists](https://react.dev/learn/rendering-lists), with good exercises at the bottom of the page
 
 - Adding Interactivity
 	- [Responding to Events](https://react.dev/learn/responding-to-events)
