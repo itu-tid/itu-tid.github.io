@@ -252,16 +252,50 @@ The handler is called with an `event` argument describing what happened: which e
 
 An event on an element is also an event on everything that contains it. If a button and the row around it both have an `onClick`, a click on the button runs both, the inner one first.
 
-You meet this as soon as each row gets a delete button:
+Say each row of the list opens the to-do when clicked, and has a **×** button to delete it. Neither does anything real yet; the handlers only log:
 
 ```jsx
-<li onClick={() => toggleDone(id)}>
-  {text}
-  <button onClick={() => remove(id)}>×</button>
-</li>
+function ToDoList({ firstName, todos }) {
+  function handleOpen(todo) {
+    console.log("open", todo);
+  }
+
+  function handleDelete(todo) {
+    console.log("delete", todo);
+  }
+
+  return (
+    <ul>
+      {todos.map((todo) => (
+        <li key={todo} onClick={() => handleOpen(todo)}>
+          {todo}
+          <button onClick={() => handleDelete(todo)}>×</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
 ```
 
-Click the **×** and both handlers run: the item is deleted, and the row you just deleted is also toggled. Calling `event.stopPropagation()` in the button's handler stops the event there. Its sibling, `event.preventDefault()`, stops the browser's own reaction to an event, such as a form reloading the page when it is submitted; it comes back in the next chapter.
+Each handler needs to know *which* to-do was clicked, so `onClick` gets a small arrow function that calls it with the to-do: still a function handed over, not a call.
+
+Click the **×** next to *Buy milk* and the console shows both:
+
+```
+delete Buy milk
+open Buy milk
+```
+
+The click reached the button first, then bubbled up to the `<li>` around it. To stop it at the button, the delete handler calls `stopPropagation()` on the event object:
+
+```jsx
+<button onClick={(event) => {
+  event.stopPropagation();
+  handleDelete(todo);
+}}>×</button>
+```
+
+Its sibling, `event.preventDefault()`, stops the browser's own reaction to an event, such as a form reloading the page when it is submitted; it comes back in the next chapter.
 
 ## The whole app
 
