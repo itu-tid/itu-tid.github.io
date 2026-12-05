@@ -157,13 +157,22 @@ Many web frameworks keep the markup in a separate template file with its own sma
 
 ### Sometimes you want to pass markup to a component
 
-Our `ToDoList` takes its items as an array of strings:
+Say we want to draw a frame with a title around some content. A first try takes the content as an ordinary prop:
 
 ```jsx
-<ToDoList firstName="Anna" todos={["Buy milk", "Book the dentist"]} />
+function Card({ title, text }) {
+  return (
+    <section style={{ border: "1px solid gray", padding: "1em" }}>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </section>
+  );
+}
+
+<Card title="Nothing shared" text="Nobody has shared a list with you yet." />
 ```
 
-That works exactly as long as every item is plain text in a bulleted list. Lea wants her list numbered, with one word in bold, and you are stuck: an `<ol>` or a `<b>` does not fit in a string. You would add a `numbered` prop, then a `boldWords` prop, and the list would slowly learn about everything that might ever go in it.
+That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, you are stuck: a component does not fit in a string. You would add a `todos` prop, then a `firstName` prop, and the card would slowly learn about everything that might ever go in it.
 
 ### `children` carries markup the component only has to place
 
@@ -172,24 +181,25 @@ Other props pass **data** into a component. `children` passes **markup**: everyt
 With `children`, the component stops describing its content and only describes its *frame*:
 
 ```jsx
-function ToDoPanel({ firstName, children }) {
+function Card({ title, children }) {
   return (
-    <>
-      <h1>To Do List for {firstName}</h1>
-      <div style={{ backgroundColor: "palegreen" }}>{children}</div>
-    </>
+    <section style={{ border: "1px solid gray", padding: "1em" }}>
+      <h2>{title}</h2>
+      {children}
+    </section>
   );
 }
 
-<ToDoPanel firstName="Lea">
-  <ol>
-    <li>Prepare the <b>Figma</b> tutorial</li>
-    <li>Prepare the assignment</li>
-  </ol>
-</ToDoPanel>
+<Card title="Shared with me">
+  <ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
+</Card>
+
+<Card title="Nothing shared">
+  <p>Nobody has shared a list with you yet.</p>
+</Card>
 ```
 
-`ToDoPanel` does not know whether it was handed a `<ul>`, an `<ol>`, or a button. It knows it has a name for its heading and a frame to draw around whatever it is handed. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`.
+`Card` does not know whether it holds a to-do list or a paragraph. It knows it has a title and a frame to draw around whatever it is handed. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`.
 
 > **The rule of thumb.** If it is data the component needs to *use* (a name, a count, a
 > list of to-dos), make it a prop. If it is markup the component only needs to *place*, use `children`.
@@ -249,27 +259,23 @@ Click the **×** and both handlers run: the item is deleted, and the row you jus
 
 ## The whole app
 
-**The app now.** Two lists and a panel, put together on one page.
+**The app now.** Anna's list, and Konstantina's list framed as shared, on one page.
 
 ### The screen is a tree of components
 
 A list row is a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
 
-Here is the page from the end of the first lecture. `App` is a component too, and all it does is put the others together:
+`App` is a component too, and all it does is put the others together:
 
 ```jsx
 function App() {
   return (
     <>
       <ToDoList firstName="Anna" todos={["Call the landlord", "Book the dentist"]} />
-      <ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
 
-      <ToDoPanel firstName="Lea">
-        <ol>
-          <li>Prepare the <b>Figma</b> tutorial</li>
-          <li>Prepare the assignment</li>
-        </ol>
-      </ToDoPanel>
+      <Card title="Shared with me">
+        <ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
+      </Card>
     </>
   );
 }
@@ -283,12 +289,12 @@ App
 │   ├── h1
 │   ├── ul → li, li
 │   └── button
-├── ToDoList  (Konstantina)
-│   └── …
-└── ToDoPanel  (Lea)
-    ├── h1
-    └── div
-        └── ol → li, li      ← its children, handed in by App
+└── Card  (Shared with me)
+    ├── h2
+    └── ToDoList  (Konstantina)      ← its children, handed in by App
+        ├── h1
+        ├── ul → li, li
+        └── button
 ```
 
 ## Exam Questions
