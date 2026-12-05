@@ -67,7 +67,7 @@ You will often see `{{ … }}`. It is not new syntax: the outer pair is the wind
 
 ### Markup is written inside the code, not in a separate template
 
-Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `? :`.
+Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `? :`.
 
 ## Props
 
