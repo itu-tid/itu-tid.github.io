@@ -276,6 +276,11 @@ def main(wanted):
         "-V", "classoption=11pt,twoside,openright,a4paper",
         "-H", "preamble.tex",
         "-M", "pagetitle=Technical Interaction Design",
+        # pandoc's template sets the link colors itself, after our preamble, so
+        # they are set here: web links in the accent color, references within
+        # the book (contents, appendix pointers) in the text color
+        "-V", "colorlinks=true", "-V", "urlcolor=accent", "-V", "linkcolor=black",
+        "-V", "toccolor=black", "-V", "citecolor=accent",
         "--lua-filter", str(ROOT / "tools/book/table-widths.lua"),
     ], check=True, cwd=build)
     for _ in range(2):   # twice, so the contents and running heads settle
