@@ -244,7 +244,23 @@ The second one runs `handleAdd` while the component is being drawn, before anybo
 
 ### A handler receives an event object
 
-The handler is called with an `event` argument describing what happened: which element was clicked, where the mouse was, which key was pressed. Often you can ignore it.
+The handler is called with an `event` argument describing what happened: which element was clicked, where the mouse was, which key was pressed. Often you can ignore it, simply by not declaring the parameter. `handleAdd` above does exactly that:
+
+```jsx
+function handleAdd() {            // the event is passed, and ignored
+  console.log("we should add a new item");
+}
+```
+
+When you need it, declare it:
+
+```jsx
+function handleAdd(event) {
+  console.log("clicked on", event.target);   // the element that was clicked
+}
+```
+
+The next section shows what the event object is really for: stopping an event on its way up.
 
 <!-- lecture 1 stopped here; state and bubbling opened lecture 2 -->
 
@@ -286,14 +302,18 @@ delete Buy milk
 open Buy milk
 ```
 
-The click reached the button first, then bubbled up to the `<li>` around it. To stop it at the button, the delete handler calls `stopPropagation()` on the event object:
+The click reached the button first, then bubbled up to the `<li>` around it. To stop it at the button, the delete handler takes the event object, which it ignored until now, and calls `stopPropagation()` on it:
 
 ```jsx
-<button onClick={(event) => {
-  event.stopPropagation();
-  handleDelete(todo);
-}}>×</button>
+function handleDelete(event, todo) {
+  event.stopPropagation();   // the click goes no further than the button
+  console.log("delete", todo);
+}
+
+<button onClick={(event) => handleDelete(event, todo)}>×</button>
 ```
+
+Now the console shows only `delete Buy milk`.
 
 Its sibling, `event.preventDefault()`, stops the browser's own reaction to an event, such as a form reloading the page when it is submitted; it comes back in the next chapter.
 
