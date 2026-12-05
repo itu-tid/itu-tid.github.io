@@ -168,6 +168,16 @@ def exam_list(lines, start):
     list, continuing the chapter's count; what follows a question stays with it."""
     out, n = [], start
     for line in lines:
+        # the same, written as plain lists under bold group titles
+        item = re.match(r"^\d+\.\s+(.*)", line)
+        group = re.match(r"^\*\*(.+)\*\*\s*$", line)
+        if group:
+            out += ["", line.strip(), ""]
+            continue
+        if item:
+            n += 1
+            out.append(f"{n}. {item.group(1).strip()}")
+            continue
         m = re.match(r"^#+\s*(\d+\.\s*)?(.*)", line)
         if line.startswith("#") and m and not m.group(1):
             # an unnumbered heading groups the questions after it
