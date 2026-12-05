@@ -102,7 +102,7 @@ function ToDoList(props) {
 
 In JavaScript, destructuring extracts properties from an object by the name of their key.
 
-Done in the function definition, it practically implements named parameters:
+Done in the function definition, it practically implements named parameters -- a way of passing parameters that is implemented in many languages:
 
 ```jsx
 function ToDoList({ firstName, todos }) {
@@ -119,9 +119,8 @@ function ToDoList({ firstName, todos }) {
 
 This has a benefit: the first line of the component says exactly what it needs, so you can understand it without reading its body. From here on, the components in these notes take their props this way.
 
+<div class="page-break"></div>
 ## Lists
-
-**The app now.** The items are no longer typed into the markup. They are an array, and the screen is a picture of it.
 
 ### A list on the screen is an array mapped to elements
 
@@ -140,6 +139,12 @@ function ToDoList({ firstName, todos }) {
 }
 ```
 
+Used with the two items from the beginning of the chapter:
+
+```jsx
+<ToDoList firstName="Anna" todos={["Buy milk", "Book the dentist"]} />
+```
+
 `map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Add a string to `todos` and a row appears; nothing else has to change.
 
 ### Markup is written inside the code, not in a separate template
@@ -154,6 +159,7 @@ The code above uses the array **index**, which is what everyone reaches for. Whi
 
 An index describes a *position*; a key should describe an *identity*. The to-do items get real ids of their own in the next chapter, when they can be added and removed.
 
+<div class="page-break"></div>
 ## Children
 
 ### `children` carries markup the component only has to place
