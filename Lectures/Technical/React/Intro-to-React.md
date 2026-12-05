@@ -1,49 +1,52 @@
 # Introduction to React
 
-React is a JavaScript **library** for building interactive **single page applications**. We will talk about what Single Page Applications are and how they work in a different lecture. For now, we want to be users of react so we'll start doing a very simple application in it and learn React on the way.
+React is a JavaScript **library** for building interactive **single page applications**. We will talk about what Single Page Applications are and how they work in a different chapter. Also about **libraries** vs **frameworks**. For now, we want to be simple users of react and we'll start doing a very simple application with it. 
 
-We build a to-do list as we go. Each section below is the smallest step that makes the previous step's problem go away, so the page reads in the order the app needs — and each one opens by saying what the app does at that point.
+The app we build is a to-do list manager. Each section below is the smallest step that makes the previous step's problem go away, so the page reads in the order the app needs. 
 
+
+<div class="page-break"></div>
 ## Components
 
 ### Everything in React is a component
 
-A button is a component. A list row is a component. So is the whole page. You build a screen by nesting small ones inside bigger ones, and there is no other unit — no templates, no partials, no widgets.
+A button is a component. A list row is a component. So is the whole page. You build a screen by nesting small ones inside bigger ones, and there is no other unit. It is *"turtles all the way down"*.
 
 ### Components are **JS functions** that return JSX elements
 
-[Example](https://react.dev/learn/your-first-component#defining-a-component) of a React component :
+The following is a React component that renders a task list with two items inside of it. 
 
 ```jsx
 export default function TodoList() {
   return (
     <>
       <h1>My To-Do</h1>
+      
       <ul>
         <li>Buy milk</li>
+        <li>Buy coffee</li>
       </ul>
     </>
   );
 }
 ```
 
-A plain JavaScript function, returning something that looks like HTML. The name is capitalised — React uses that to tell your components apart from built-in tags like `<ul>`, so `todoList` would not work.
+As you can see, the component is a JavaScript function that returns something that looks like HTML. The name of the function is capitalized — React uses that to tell your components apart from built-in tags like `<ul>`, so `todoList` would not work.
 
 ## JSX
 
-**The app now.** The same heading, wrapped in a little markup — and the first surprise, because that markup is not quite HTML.
-
-JSX is acronym for JavaScript + XML
-
 ### JSX is a combination of JS and HTML: markup written inside JavaScript
 
-It lets you describe a UI declaratively, inside the language itself, rather than in a separate template file.
+JSX is acronym for JavaScript + XML. And XML is a language like HTML but more generic. 
 
-- syntax extension for Javascript!
-- has the full power of JS inside of the {}
-- template-like because it looks like other front-end JS frameworks (e.g., [Vue templates](https://www.freecodecamp.org/news/reacts-jsx-vs-vue-s-templates-a-showdown-on-the-front-end-b00a70470409/)) and server-side rendering frameworks (e.g. Jinja for Flask, Moustache)
-- HTML-like code within JavaScript
+JSX lets you describe a user interface declaratively, inside Javascript itself, rather than in a separate template file.
+
+JSX 
+- is syntax extension for Javascript that
+- has the full power of JS 
+- is template-like because it looks like other front-end JS frameworks (e.g., [Vue templates](https://www.freecodecamp.org/news/reacts-jsx-vs-vue-s-templates-a-showdown-on-the-front-end-b00a70470409/)) and server-side rendering frameworks (e.g. Jinja for Flask, Moustache)
 - JSX is **transpiled** to Javascript
+
 
 ### JSX has a **stricter syntax than HTML**
 #### A component can only ever return a single JSX tag 
