@@ -167,6 +167,8 @@ function Layout() {
 }
 ```
 
+`<Outlet>` is the same idea as `children` in the first chapter: a frame with a hole in it. The difference is that the router, not the parent, decides what goes in the hole, depending on the URL. Other frameworks call such a hole a *slot*.
+
 (Not in `todo-26` either. Worth doing the day you have a third page.)
 
 ### Search parameters, like `?show=open&style=minimal`, are read with `useSearchParams`
