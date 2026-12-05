@@ -8,8 +8,6 @@ Another way to look at it is in terms of **imperative** vs **declarative** progr
 
 This chapter builds the first version of the class app, a to-do list manager, out of such functions.
 
-<div class="page-break"></div>
-
 ## Components
 
 ### A component is a function that returns a description of the screen
@@ -64,8 +62,6 @@ You will often see `{{ … }}`. It is not new syntax: the outer pair is the wind
 ```jsx
 <h1 style={{ backgroundColor: "palegreen" }}>...</h1>
 ```
-
-<div class="page-break"></div>
 
 ## Props
 
@@ -122,8 +118,6 @@ function ToDoList({ firstName, todos }) {
 
 This has a benefit: the first line of the component says exactly what it needs, so you can understand it without reading its body. From here on, the components in these notes take their props this way.
 
-<div class="page-break"></div>
-
 ## Lists
 
 ### A list on the screen is an array mapped to elements
@@ -158,8 +152,6 @@ Leave the key out and React warns you in the console. A key must be **unique** a
 ### Markup is written inside the code, not in a separate template
 
 Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
-
-<div class="page-break"></div>
 
 ## Children
 

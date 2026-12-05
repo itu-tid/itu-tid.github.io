@@ -49,6 +49,8 @@
 \renewcommand*{\partnumfont}{\sffamily\large\color{inksoft}}
 \renewcommand*{\parttitlefont}{\sffamily\bfseries\Huge}
 \setsecheadstyle{\sffamily\bfseries\LARGE\raggedright}
+% every section starts on a new page: a section is one idea, read as a unit
+\pretocmd{\section}{\clearpage}{}{\PackageWarning{tid}{could not patch section}}
 \setbeforesecskip{-3\onelineskip}
 \setaftersecskip{1.5\onelineskip}
 \setsubsecheadstyle{\sffamily\bfseries\large\raggedright}

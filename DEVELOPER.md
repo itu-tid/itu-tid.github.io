@@ -106,6 +106,8 @@ python3 tools/build-book.py 1    # just Part I
 
 **In the book a note is a section of its chapter.** The source and issue links are left out, and each note's Exam Questions and References are gathered at the end of its chapter. A chapter with only one note drops that note's title, so its `##` headings become the chapter's numbered sections. That is why a note's top level should be `##` claims only: a second `#` in a note, or numbered `##` headings, show up in the book's contents as they are.
 
+**Every numbered section starts on a new page**, set once in the preamble, so the notes need no page breaks of their own.
+
 `tools/build-pdfs.py --book` is the older Chrome rendering of the same `book.md`, kept for comparison.
 
 ## What else lives in the vault
