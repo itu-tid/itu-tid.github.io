@@ -68,7 +68,7 @@ You will often see `{{ … }}`. It is not new syntax: the outer pair is the wind
 
 ### Props are a component's parameters
 
-A component is a function, so it takes its data the way a function does: as parameters. In React they are called **props** (from *properties*). You pass them like HTML attributes, and the component receives all of them as one object, which you usually take apart in the signature:
+A component is a function, so it takes its data the way a function does: as parameters. In React they are called **props** (from *properties*). 
 
 ```jsx
 function ToDoList({ firstName, todos }) {
@@ -81,12 +81,61 @@ function ToDoList({ firstName, todos }) {
     </>
   );
 }
+```
 
-<ToDoList firstName="Anna" todos={["Call the landlord", "Book the dentist"]} />
-<ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
+When passing props to a component, you pass them like HTML attributes, and the component receives all of them as one object:
+
+```js
+function TwoListsApp() {
+
+	return (
+		<>
+			<ToDoList firstName="Anna" todos={["Call dentist"]} />
+			<ToDoList firstName="Lea" todos={["Buy milk"]} />
+		</>
+	)
+}
+
 ```
 
 One component, two lists, because the data now comes from outside. Taking the props apart in the signature (`{ firstName, todos }`, called *destructuring*) has a second benefit: the first line of the component says exactly what it needs, so you can use it without reading its body. The other way to write it, `function ToDoList(props)` with `props.firstName` inside, works the same.
+
+## Lists
+
+**The app now.** The items are no longer typed into the markup. They are an array, and the screen is a picture of it.
+
+### A list on the screen is an array mapped to elements
+
+```jsx
+function ToDoList({ firstName, todos }) {
+  return (
+    <>
+      <h1>To Do List for {firstName}</h1>
+      <ul>
+        {todos.map((text, index) => (
+          <li key={index}>{text}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+
+`map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Add a string to `todos` and a row appears; nothing else has to change.
+
+### Markup is written inside the code, not in a separate template
+
+Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
+
+### A key tells React which item is which
+
+When the data changes, React draws the list again and compares the new description with the old one, so that it changes only what differs. To compare, it has to know which new row corresponds to which old one, and the `key` is how it knows. A key must be unique among its siblings and must stay with its item: a database id is the usual choice. Leave it out and React warns you in the console.
+
+The code above uses the array **index**, which is what everyone reaches for. While each row is nothing but text, it is fine. It stops being fine when a row holds something of its own: text typed into an input on that row, or which input has the cursor. Delete the first of three rows and the row that was index 1 becomes index 0, so React concludes that "the row with key 0 changed its text" rather than "the first row is gone", and whatever the old first row was holding stays behind on the row that took its place.
+
+An index describes a *position*; a key should describe an *identity*. The to-do items get real ids of their own in the next chapter, when they can be added and removed.
+
+## Children
 
 ### `children` carries markup the component only has to place
 
@@ -138,41 +187,6 @@ function Panel({ title, children }) {
 
 > **The rule of thumb.** If it is data the component needs to *use* (a title, a count, a
 > user), make it a prop. If it is markup the component only needs to *place*, use `children`.
-
-## Lists
-
-**The app now.** The items are no longer typed into the markup. They are an array, and the screen is a picture of it.
-
-### A list on the screen is an array mapped to elements
-
-```jsx
-function ToDoList({ firstName, todos }) {
-  return (
-    <>
-      <h1>To Do List for {firstName}</h1>
-      <ul>
-        {todos.map((text, index) => (
-          <li key={index}>{text}</li>
-        ))}
-      </ul>
-    </>
-  );
-}
-```
-
-`map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Add a string to `todos` and a row appears; nothing else has to change.
-
-### Markup is written inside the code, not in a separate template
-
-Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
-
-### A key tells React which item is which
-
-When the data changes, React draws the list again and compares the new description with the old one, so that it changes only what differs. To compare, it has to know which new row corresponds to which old one, and the `key` is how it knows. A key must be unique among its siblings and must stay with its item: a database id is the usual choice. Leave it out and React warns you in the console.
-
-The code above uses the array **index**, which is what everyone reaches for. While each row is nothing but text, it is fine. It stops being fine when a row holds something of its own: text typed into an input on that row, or which input has the cursor. Delete the first of three rows and the row that was index 1 becomes index 0, so React concludes that "the row with key 0 changed its text" rather than "the first row is gone", and whatever the old first row was holding stays behind on the row that took its place.
-
-An index describes a *position*; a key should describe an *identity*. The to-do items get real ids of their own in the next chapter, when they can be added and removed.
 
 ## Events
 
