@@ -155,56 +155,44 @@ Many web frameworks keep the markup in a separate template file with its own sma
 
 ## Children
 
-### `children` carries markup the component only has to place
+### Sometimes you want to pass markup to a component
 
-Props pass **data** into a component. `children` passes **markup**: everything written between the component's opening and closing tags.
-
-Start without it. A panel that takes its content as an ordinary prop:
+Our `ToDoList` takes its items as an array of strings:
 
 ```jsx
-function Panel({ title, text }) {
-  return (
-    <section className="panel">
-      <h2>{title}</h2>
-      <p>{text}</p>
-    </section>
-  );
-}
-
-<Panel title="Today" text="Nothing due." />
+<ToDoList firstName="Anna" todos={["Buy milk", "Book the dentist"]} />
 ```
 
-That works exactly as long as the content is one string. The moment you want a list inside the panel, or a button, you are stuck: a `<ul>` does not fit in a string. You would add an `items` prop, then `buttonLabel`, then `showIcon`, and the panel would slowly learn about everything that might ever go in it.
+That works exactly as long as every item is plain text in a bulleted list. Lea wants her list numbered, with one word in bold, and you are stuck: an `<ol>` or a `<b>` does not fit in a string. You would add a `numbered` prop, then a `boldWords` prop, and the list would slowly learn about everything that might ever go in it.
+
+### `children` carries markup the component only has to place
+
+Other props pass **data** into a component. `children` passes **markup**: everything written between the component's opening and closing tags.
 
 With `children`, the component stops describing its content and only describes its *frame*:
 
 ```jsx
-function Panel({ title, children }) {
+function ToDoPanel({ firstName, children }) {
   return (
-    <section className="panel">
-      <h2>{title}</h2>
-      {children}
-    </section>
+    <>
+      <h1>To Do List for {firstName}</h1>
+      <div style={{ backgroundColor: "palegreen" }}>{children}</div>
+    </>
   );
 }
 
-<Panel title="Today">
-  <ul>
-    <li>Buy milk</li>
-    <li>Call the landlord</li>
-  </ul>
-</Panel>
-
-<Panel title="Nothing due">
-  <p>Enjoy the afternoon.</p>
-  <button>Add something anyway</button>
-</Panel>
+<ToDoPanel firstName="Lea">
+  <ol>
+    <li>Prepare the <b>Figma</b> tutorial</li>
+    <li>Prepare the assignment</li>
+  </ol>
+</ToDoPanel>
 ```
 
-`Panel` does not know that there is a list, or a button. It knows it has a title and a frame to draw around whatever it is handed. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`.
+`ToDoPanel` does not know whether it was handed a `<ul>`, an `<ol>`, or a button. It knows it has a name for its heading and a frame to draw around whatever it is handed. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`.
 
-> **The rule of thumb.** If it is data the component needs to *use* (a title, a count, a
-> user), make it a prop. If it is markup the component only needs to *place*, use `children`.
+> **The rule of thumb.** If it is data the component needs to *use* (a name, a count, a
+> list of to-dos), make it a prop. If it is markup the component only needs to *place*, use `children`.
 
 ## Events
 
@@ -276,12 +264,12 @@ function App() {
       <ToDoList firstName="Anna" todos={["Call the landlord", "Book the dentist"]} />
       <ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
 
-      <Panel title="Lea">
+      <ToDoPanel firstName="Lea">
         <ol>
-          <li>Prepare Figma Tutorial</li>
-          <li>Prepare Assignment</li>
+          <li>Prepare the <b>Figma</b> tutorial</li>
+          <li>Prepare the assignment</li>
         </ol>
-      </Panel>
+      </ToDoPanel>
     </>
   );
 }
@@ -297,9 +285,10 @@ App
 │   └── button
 ├── ToDoList  (Konstantina)
 │   └── …
-└── Panel  (Lea)
-    ├── h2
-    └── ol → li, li      ← its children, handed in by App
+└── ToDoPanel  (Lea)
+    ├── h1
+    └── div
+        └── ol → li, li      ← its children, handed in by App
 ```
 
 ## Exam Questions
