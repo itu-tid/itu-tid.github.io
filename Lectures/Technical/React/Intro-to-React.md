@@ -33,11 +33,9 @@ It is a plain JavaScript function. What it returns looks like HTML but is not th
 
 > **In React:** a component's name starts with a capital letter. That is how React tells your components (`<ToDoList>`) apart from built-in tags (`<ul>`), so `toDoList` would not work.
 
-## JSX
-
 ### Markup is written inside the code, not in a separate template
 
-The HTML-like part is called **JSX** (JavaScript + XML). 
+The HTML-like part is called **JSX** (JavaScript + XML).
 
 Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
 
@@ -45,11 +43,9 @@ The browser never sees JSX. A build step translates every tag into an ordinary f
 
 JSX looks like HTML but is a little stricter: a component returns a single element, which is why the examples wrap theirs in `<>…</>`, and every tag must be closed. The compiler names each rule the first time you break it, and [the appendix](#appendix-jsxs-rules) lists them.
 
-## JavaScript inside JSX
+### Curly braces put any JavaScript expression into the markup
 
 **The app now.** The heading names the list's owner: *To Do List for Anna*. The name has to come from JavaScript, and it has to land inside the markup.
-
-### Curly braces put any JavaScript expression into the markup
 
 Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is inside is evaluated and its value goes where the braces are, as text or as an attribute value:
 
