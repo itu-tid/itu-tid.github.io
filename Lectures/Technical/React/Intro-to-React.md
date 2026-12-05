@@ -98,9 +98,11 @@ function ToDoList(props) {
 }
 ```
 
-### Props are passed by name, not by position
+### Using the destructuring JS syntax allows us to write more readable components
 
-Destructuring allows us to write code that looks like we have named parameters. In other languages, named parameters are a feature of the language. In JavaScript, destructuring extracts properties from an object by the name of their key, anywhere in the code. Done right in the signature, it practically implements named parameters:
+In JavaScript, destructuring extracts properties from an object by the name of their key.
+
+Done in the function definition, it practically implements named parameters:
 
 ```jsx
 function ToDoList({ firstName, todos }) {
@@ -115,7 +117,7 @@ function ToDoList({ firstName, todos }) {
 }
 ```
 
-This has a benefit: the first line of the component says exactly what it needs, so you can use it without reading its body. From here on, the components in these notes take their props this way.
+This has a benefit: the first line of the component says exactly what it needs, so you can understand it without reading its body. From here on, the components in these notes take their props this way.
 
 ### `children` carries markup the component only has to place
 
