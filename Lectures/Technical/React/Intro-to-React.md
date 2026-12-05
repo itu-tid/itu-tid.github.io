@@ -19,7 +19,7 @@ Here is a component that shows a to-do list with two items:
 export default function ToDoList() {
   return (
     <>
-      <h1>To Do L</h1>
+      <h1>To Do List for Anna</h1>
       <ul>
         <li>Buy milk</li>
         <li>Book the dentist</li>
@@ -74,11 +74,6 @@ You will often see `{{ … }}`. It is not new syntax: the outer pair is the wind
 ```jsx
 <div style={{ backgroundColor: "palegreen" }}>...</div>
 ```
-
-
-### The screen is a tree of components
-
-A list row is a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
 
 ## Props
 
@@ -238,6 +233,49 @@ You meet this as soon as each row gets a delete button:
 ```
 
 Click the **×** and both handlers run: the item is deleted, and the row you just deleted is also toggled. Calling `event.stopPropagation()` in the button's handler stops the event there. Its sibling, `event.preventDefault()`, stops the browser's own reaction to an event, such as a form reloading the page when it is submitted; it comes back in the next chapter.
+
+## The whole app
+
+**The app now.** Two lists and a panel, put together on one page.
+
+### The screen is a tree of components
+
+A list row is a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
+
+Here is the page from the end of the first lecture. `App` is a component too, and all it does is put the others together:
+
+```jsx
+function App() {
+  return (
+    <>
+      <ToDoList firstName="Anna" todos={["Call the landlord", "Book the dentist"]} />
+      <ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
+
+      <Panel title="Lea">
+        <ol>
+          <li>Prepare Figma Tutorial</li>
+          <li>Prepare Assignment</li>
+        </ol>
+      </Panel>
+    </>
+  );
+}
+```
+
+Drawn as a tree:
+
+```
+App
+├── ToDoList  (Anna)
+│   ├── h1
+│   ├── ul → li, li
+│   └── button
+├── ToDoList  (Konstantina)
+│   └── …
+└── Panel  (Lea)
+    ├── h2
+    └── ol → li, li      ← its children, handed in by App
+```
 
 ## Exam Questions
 
