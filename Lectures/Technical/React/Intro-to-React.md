@@ -68,7 +68,39 @@ You will often see `{{ … }}`. It is not new syntax: the outer pair is the wind
 
 ### Props are a component's parameters
 
-A component is a function, so it takes its data the way a function does: as parameters. In React they are called **props** (from *properties*). 
+A component is a function, so it takes its data the way a function does: as parameters. In React they are called **props** (from *properties*).
+
+When passing props to a component, you pass them like HTML attributes:
+
+```jsx
+function TwoListsApp() {
+  return (
+    <>
+      <ToDoList firstName="Anna" todos={["Call Lea"]} />
+      <ToDoList firstName="Lea" todos={["Buy milk"]} />
+    </>
+  );
+}
+```
+
+and the component receives all of them as one object, called `props`:
+
+```jsx
+function ToDoList(props) {
+  return (
+    <>
+      <h1>To Do List for {props.firstName}</h1>
+      <ul>
+        {/* ... props.todos ... */}
+      </ul>
+    </>
+  );
+}
+```
+
+### Props are passed by name, not by position
+
+Destructuring in JavaScript takes an object apart into variables, right in the signature. Applied to the props, it lets us practically pass parameters by name:
 
 ```jsx
 function ToDoList({ firstName, todos }) {
@@ -76,32 +108,14 @@ function ToDoList({ firstName, todos }) {
     <>
       <h1>To Do List for {firstName}</h1>
       <ul>
-          // ...
+        {/* ... todos ... */}
       </ul>
     </>
   );
 }
 ```
 
-When passing props to a component, you pass them like HTML attributes, and the component receives all of them as one object:
-
-```js
-function TwoListsApp() {
-
-	return (
-		<>
-			<ToDoList firstName="Anna" todos={["Call Lea"]} />
-			<ToDoList firstName="Lea" todos={["Buy milk"]} />
-		</>
-	)
-}
-
-```
-
-
-### Props are passed by name, not by position
-
-Taking the props apart in the signature (`{ firstName, todos }`, called *destructuring*) has a benefit: the first line of the component says exactly what it needs, so you can use it without reading its body. The other way to write it, `function ToDoList(props)` with `props.firstName` inside, works the same.
+This has a benefit: the first line of the component says exactly what it needs, so you can use it without reading its body. From here on, the components in these notes take their props this way.
 
 ### `children` carries markup the component only has to place
 
