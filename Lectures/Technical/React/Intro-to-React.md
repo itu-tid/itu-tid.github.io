@@ -146,15 +146,13 @@ Used with the two items from the beginning of the chapter:
 
 `map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Add a string to `todos` and a row appears; nothing else has to change.
 
+### React expects every element of a list to have a unique key
+
+Leave the key out and React warns you in the console. A key must be **unique** among its siblings. The code above uses the to-do's text as its key, which works as long as no two to-dos have the same text: add a second "Buy milk" and React warns about two children with the same key. Each to-do will get a real id of its own in the next chapter, when items can be added and removed.
+
 ### Markup is written inside the code, not in a separate template
 
 Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
-
-### A key tells React which item is which
-
-When the data changes, React draws the list again and compares the new description with the old one, so that it changes only what differs. To compare, it has to know which new row corresponds to which old one, and the `key` is how it knows. Leave it out and React warns you in the console.
-
-A key must be **unique** among its siblings. The code above uses the to-do's text as its key, which works as long as no two to-dos have the same text. Add a second "Buy milk" and React warns about two children with the same key, and can no longer tell them apart. A key names an *identity*, so each to-do will get a real id of its own in the next chapter, when items can be added and removed.
 
 <div class="page-break"></div>
 ## Children

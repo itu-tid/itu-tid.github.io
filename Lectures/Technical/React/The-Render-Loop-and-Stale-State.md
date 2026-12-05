@@ -23,6 +23,10 @@ Every turn of the loop is one call of your function. Between two events that cal
 
 The browser never sees JSX. A build step translates every tag into an ordinary function call before the code runs, so `<h1>My To-Do</h1>` ends up as roughly `createElement("h1", null, "My To-Do")`. What your component returns is therefore plain data, a tree of objects describing the screen, and React compares each render's tree with the previous one to find what to change.
 
+### The key is how React matches the rows of a list between renders
+
+To compare two renders of a list, React has to know which new row corresponds to which old one, and the `key` is how it knows. That is why a key must stay with its item. The array index, which many examples use, does not: delete the first of three rows and the row that was index 1 becomes index 0, so React concludes that "the row with key 0 changed its text" rather than "the first row is gone". While a row is only text, nobody notices. Once a row holds something of its own, like text typed into an input on it, that state stays behind on the row that took its place. An index describes a *position*; a key should describe an *identity*.
+
 ## Stale state
 
 ### Deleting two to-dos quickly brings the first one back
