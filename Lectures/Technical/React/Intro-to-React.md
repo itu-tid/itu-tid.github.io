@@ -43,7 +43,7 @@ Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is 
 
 ```jsx
 const firstName = "Anna";
-const h1Style = { color: "deeppink", backgroundColor: "white" };
+const h1Style = { backgroundColor: "palegreen" };
 
 return (
   <>
@@ -61,7 +61,7 @@ return (
 You will often see `{{ … }}`. It is not new syntax: the outer pair is the window into JavaScript, the inner pair is an object defined inside it. The CSS style of a component can be defined in place as an object.
 
 ```jsx
-<div style={{ backgroundColor: "palegreen" }}>...</div>
+<h1 style={{ backgroundColor: "palegreen" }}>...</h1>
 ```
 
 ## Props
