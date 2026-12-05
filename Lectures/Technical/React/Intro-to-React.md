@@ -11,10 +11,6 @@ This chapter builds the first version of the class app, a to-do list manager, ou
 <div class="page-break"></div>
 ## Components
 
-### The screen is a tree of components
-
-A list row is a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
-
 ### A component is a function that returns a description of the screen
 
 Here is a component that shows a to-do list with two items:
@@ -23,7 +19,7 @@ Here is a component that shows a to-do list with two items:
 export default function ToDoList() {
   return (
     <>
-      <h1>My To-Do</h1>
+      <h1>To Do L</h1>
       <ul>
         <li>Buy milk</li>
         <li>Book the dentist</li>
@@ -41,33 +37,13 @@ It is a plain JavaScript function. What it returns looks like HTML but is not th
 
 ### Markup is written inside the code, not in a separate template
 
-The HTML-like part is called **JSX** (JavaScript + XML). Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
+The HTML-like part is called **JSX** (JavaScript + XML). 
+
+Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
 
 The browser never sees JSX. A build step translates every tag into an ordinary function call before the code runs, so `<h1>My To-Do</h1>` ends up as roughly `createElement("h1", null, "My To-Do")`.
 
-### JSX is stricter than HTML
-
-Because each tag becomes a function call, and a function returns one value, **a component returns a single element**:
-
-```jsx
-// does not compile: two elements side by side
-return (
-  <h1>My To-Do</h1>
-  <ul>...</ul>
-);
-
-// one element: a fragment around both
-return (
-  <>
-    <h1>My To-Do</h1>
-    <ul>...</ul>
-  </>
-);
-```
-
-`<>…</>` is a **fragment**: it groups elements without adding anything to the page. A `<div>` would work too, but it puts a real, useless element in the output.
-
-> **In React:** the other differences from HTML are small and the error messages name them. Every tag must be closed (`<img />`, `<br />`). Attributes are camelCase: `onclick` is `onClick`, and the CSS property `background-color` is `backgroundColor`. And `class`, a reserved word in JavaScript, is written `className`.
+JSX looks like HTML but is a little stricter: a component returns a single element, which is why the examples wrap theirs in `<>…</>`, and every tag must be closed. The compiler names each rule the first time you break it, and [the appendix](#appendix-jsxs-rules) lists them.
 
 ## JavaScript inside JSX
 
@@ -91,13 +67,18 @@ return (
 
 An attribute given in braces takes no quotes: `style={h1Style}`, not `style="{h1Style}"`.
 
-### Double curlies are an object inside the braces
+### Double "curlies" are an object inside the braces
 
 You will often see `{{ … }}`. It is not new syntax: the outer pair is the window into JavaScript, the inner pair is an object literal written inside it.
 
 ```jsx
 <div style={{ backgroundColor: "palegreen" }}>...</div>
 ```
+
+
+### The screen is a tree of components
+
+A list row is a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
 
 ## Props
 
@@ -260,23 +241,13 @@ Click the **×** and both handlers run: the item is deleted, and the row you jus
 
 ## Exam Questions
 
-### 1. What is JSX and how does it differ from HTML?
+### 1. Why is the markup of a React component written inside the JavaScript rather than in a separate template?
 
 ### 2. Why does React need a `key` when it renders a list? When is the array index not good enough?
 
-### 3. What is wrong with this component?
-```js
-function Greeting() {
-  return (
-    <h1>Hello</h1>
-    <p>Welcome to React</p>
-  );
-}
-```
+### 3. When would you pass content to a component as `children` rather than as a prop?
 
-### 4. When would you pass content to a component as `children` rather than as a prop?
-
-### 5. What is the difference between `onClick={handleAdd}` and `onClick={handleAdd()}`?
+### 4. What is the difference between `onClick={handleAdd}` and `onClick={handleAdd()}`?
 
 ## References
 
@@ -291,3 +262,29 @@ From the [react.dev](https://react.dev) documentation:
 
 - Adding Interactivity
 	- [Responding to Events](https://react.dev/learn/responding-to-events)
+
+## Appendix: JSX's rules
+
+### JSX is stricter than HTML
+
+Because each tag becomes a function call, and a function returns one value, **a component returns a single element**:
+
+```jsx
+// does not compile: two elements side by side
+return (
+  <h1>My To-Do</h1>
+  <ul>...</ul>
+);
+
+// one element: a fragment around both
+return (
+  <>
+    <h1>My To-Do</h1>
+    <ul>...</ul>
+  </>
+);
+```
+
+`<>…</>` is a **fragment**: it groups elements without adding anything to the page. A `<div>` would work too, but it puts a real, useless element in the output.
+
+The other differences from HTML are small and the error messages name them. Every tag must be closed (`<img />`, `<br />`). Attributes are camelCase: `onclick` is `onClick`, and the CSS property `background-color` is `backgroundColor`. And `class`, a reserved word in JavaScript, is written `className`.
