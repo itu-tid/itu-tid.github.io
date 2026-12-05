@@ -65,6 +65,10 @@ You will often see `{{ … }}`. It is not new syntax: the outer pair is the wind
 <h1 style={{ backgroundColor: "palegreen" }}>...</h1>
 ```
 
+### Markup is written inside the code, not in a separate template
+
+Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `? :`.
+
 ## Props
 
 ### Props are a component's parameters
@@ -150,10 +154,6 @@ Used with the two items from the beginning of the chapter:
 ### React expects every element of a list to have a unique key
 
 Leave the key out and React warns you in the console. A key must be **unique** among its siblings. The code above uses the to-do's text as its key, which works as long as no two to-dos have the same text: add a second "Buy milk" and React warns about two children with the same key. Each to-do will get a real id of its own in the next chapter, when items can be added and removed.
-
-### Markup is written inside the code, not in a separate template
-
-Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `? :`.
 
 ## Children
 
