@@ -185,9 +185,11 @@ A `Card` should not know whether it holds a to-do list or a paragraph. It knows 
 React has a prop for exactly this: `children` passes **JSX** to the component, everything written between the component's opening and closing tags. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`, a prop like any other.
 
 ```jsx
+const cardStyle = { border: "1px solid gray", padding: 8 };
+
 function Card({ title, children }) {
   return (
-    <section style={{ border: "1px solid gray", padding: "1em" }}>
+    <section style={cardStyle}>
       <h2>{title}</h2>
       {children}
     </section>
@@ -195,7 +197,10 @@ function Card({ title, children }) {
 }
 
 <Card title="Shared with me">
-  <ToDoList firstName="Armin" todos={["Buy milk", "Book the dentist"]} />
+  <ToDoList
+    firstName="Armin"
+    todos={["Buy milk", "Book the dentist"]}
+  />
 </Card>
 
 <Card title="Nothing shared">
@@ -236,8 +241,11 @@ function ToDoList({ firstName, todos }) {
 The braces hold the function itself, not a call to it:
 
 ```jsx
-<button onClick={handleAdd}>Add</button>   // hands React the function
-<button onClick={handleAdd()}>Add</button> // calls it now, hands React the result
+// hands React the function
+<button onClick={handleAdd}>Add</button>
+
+// calls it now, and hands React the result
+<button onClick={handleAdd()}>Add</button>
 ```
 
 The second one runs `handleAdd` while the component is being drawn, before anybody has clicked, and gives `onClick` whatever it returned, usually `undefined`. If a handler fires once on load and never again, this is why.
@@ -247,7 +255,8 @@ The second one runs `handleAdd` while the component is being drawn, before anybo
 The handler is called with an `event` argument describing what happened: which element was clicked, where the mouse was, which key was pressed. Often you can ignore it, simply by not declaring the parameter. `handleAdd` above does exactly that:
 
 ```jsx
-function handleAdd() {            // the event is passed, and ignored
+// the event is passed, and ignored
+function handleAdd() {
   console.log("we should add a new item");
 }
 ```
@@ -256,7 +265,8 @@ When you need it, declare it:
 
 ```jsx
 function handleAdd(event) {
-  console.log("clicked on", event.target);   // the element that was clicked
+  // event.target is the element that was clicked
+  console.log("clicked on", event.target);
 }
 ```
 
@@ -285,7 +295,9 @@ function ToDoList({ firstName, todos }) {
       {todos.map((todo) => (
         <li key={todo} onClick={() => handleOpen(todo)}>
           {todo}
-          <button onClick={() => handleDelete(todo)}>×</button>
+          <button onClick={() => handleDelete(todo)}>
+            ×
+          </button>
         </li>
       ))}
     </ul>
@@ -306,11 +318,14 @@ The click reached the button first, then bubbled up to the `<li>` around it. To 
 
 ```jsx
 function handleDelete(event, todo) {
-  event.stopPropagation();   // the click goes no further than the button
+  // the click goes no further than the button
+  event.stopPropagation();
   console.log("delete", todo);
 }
 
-<button onClick={(event) => handleDelete(event, todo)}>×</button>
+<button onClick={(event) => handleDelete(event, todo)}>
+  ×
+</button>
 ```
 
 Now the console shows only `delete Buy milk`.
@@ -331,10 +346,16 @@ A list row is a component. So is the list, and so is the whole page. You build a
 function App() {
   return (
     <>
-      <ToDoList firstName="Ada" todos={["Call the landlord", "Book the dentist"]} />
+      <ToDoList
+        firstName="Ada"
+        todos={["Call the landlord", "Book the dentist"]}
+      />
 
       <Card title="Shared with me">
-        <ToDoList firstName="Armin" todos={["Buy milk", "Book the dentist"]} />
+        <ToDoList
+          firstName="Armin"
+          todos={["Buy milk", "Book the dentist"]}
+        />
       </Card>
     </>
   );
@@ -351,7 +372,7 @@ App
 │   └── button
 └── Card  (Shared with me)
     ├── h2
-    └── ToDoList  (Armin)      ← its children, handed in by App
+    └── ToDoList  (Armin)   ← its children, from App
         ├── h1
         ├── ul → li, li
         └── button
