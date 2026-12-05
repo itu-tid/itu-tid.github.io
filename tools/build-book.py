@@ -99,11 +99,28 @@ def note_to_section(path, alone=False):
     one loses its title, which would only repeat the chapter's, and goes one
     level down instead, so that its own sections are the chapter's."""
     rel = path.relative_to(ROOT).as_posix()
+    text_of_note = path.read_text("utf-8")
+    # the note's appendices, by the anchor GitHub gives them, with the label
+    # each will get: a link to one becomes a page reference in the book, and
+    # then no pointer is left where the appendix was
+    ahead = [l[3:].strip() for l in text_of_note.splitlines()
+             if l.lower().startswith("## appendix:")]
+    anchors = {re.sub(r"[^a-z0-9 -]", "", t.lower()).replace(" ", "-"): f"appendix-{len(APPENDICES) + i + 1}"
+               for i, t in enumerate(ahead)}
+    cited = set()
 
     def relink(m):
         bang, text, target = m.groups()
         if bang:
             return f"![{text}]({media(target, path)})"
+        if target.startswith("#") and target[1:] in anchors:
+            label = anchors[target[1:]]
+            cited.add(label)
+            if text.lower() in ("appendix", "the appendix", "an appendix"):
+                return (f"Appendix `\\ref{{{label}}}`{{=latex}}, "
+                        f"on page `\\pageref{{{label}}}`{{=latex}},")
+            return (f"{text} (Appendix `\\ref{{{label}}}`{{=latex}}, "
+                    f"page `\\pageref{{{label}}}`{{=latex}})")
         if re.match(r"^(https?:|mailto:|#)", target):
             return m.group(0)
         p, _, anchor = target.partition("#")
@@ -111,7 +128,7 @@ def note_to_section(path, alone=False):
         return f"[{text}]({SOURCE_URL}/{full}" + (f"#{anchor}" if anchor else "") + ")"
 
     body, trailing, current, fence = [], {k: [] for k in TRAILING}, None, False
-    for line in path.read_text("utf-8").splitlines():
+    for line in text_of_note.splitlines():
         if line.lstrip().startswith("```"):
             fence = not fence
         elif not fence:
@@ -124,8 +141,9 @@ def note_to_section(path, alone=False):
                     title = title[0].upper() + title[1:]
                     label = f"appendix-{len(APPENDICES) + 1}"
                     APPENDICES.append((title, label, [f"### {title} {{#{label}}}", ""]))
-                    body += ["", f"*In detail: Appendix `\\ref{{{label}}}`{{=latex}}, "
-                                 f"{title}, on page `\\pageref{{{label}}}`{{=latex}}.*", ""]
+                    if label not in cited:
+                        body += ["", f"*In detail: Appendix `\\ref{{{label}}}`{{=latex}}, "
+                                     f"{title}, on page `\\pageref{{{label}}}`{{=latex}}.*", ""]
                     current = "appendix"
                     continue
                 if current:
@@ -223,7 +241,8 @@ def main(wanted):
             for n in notes:
                 resource |= {str(n.parent), str(n.parent / "images")}
     if APPENDICES:   # gathered from the notes while their chapters were written
-        if not any(p.lower().startswith("appendi") for p, _ in parts if not wanted or True):
+        if not any(p.lower().startswith("appendi") for i, (p, _) in enumerate(parts, 1)
+                   if not wanted or i in wanted):
             md += ["```{=latex}", "\\appendix", "```", ""]
         md += ["## The details", ""]
         for _, _, lines in APPENDICES:
