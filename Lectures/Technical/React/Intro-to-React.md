@@ -178,7 +178,9 @@ That works exactly as long as the content is one sentence. The moment you want a
 
 ### `children` carries markup the component only has to place
 
-Other props pass **data** into a component. `children` passes **markup**: everything written between the component's opening and closing tags.
+When a component wraps some JSX, that is available inside of it as the `children` parameter, alongside the `props`. 
+
+We can say that `children` passes **markup** to the component: everything written between the component's opening and closing tags.
 
 With `children`, the component stops describing its content and only describes its *frame*:
 
@@ -207,8 +209,6 @@ function Card({ title, children }) {
 > list of to-dos), make it a prop. If it is markup the component only needs to *place*, use `children`.
 
 ## Events
-
-**The app now.** An **Add** button that does nothing yet.
 
 ### A handler is a function you hand over, not one you call
 
