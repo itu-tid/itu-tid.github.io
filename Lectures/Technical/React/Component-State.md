@@ -219,7 +219,7 @@ And deliberately silly: **Add** picks a task at random, because there is nothing
 
 ### 2. A component is handed `todos` as a prop and calls `todos.push("Buy milk")`. What happens on screen, what happens to the array, and what happens to the component that owns it?
 
-### 3. What is *reactive* about programming in React?
+### 3. What is *reactive* about programming in React? What do a spreadsheet and a component have in common?
 
 ### 4. You push a new item onto an array and the screen does not change. Why not, and what do you do instead?
 

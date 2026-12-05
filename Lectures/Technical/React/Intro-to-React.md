@@ -2,11 +2,11 @@
 
 React is a JavaScript library for building interactive web applications. The idea underneath it is older than React and will outlive it: **the screen is a function of the data**.
 
-In a spreadsheet, the content of a formula cell is a function of other data cells, and when those data cells change, the formula cell changes. In React, a component is a function of the data it depends on, and it is redrawn when that data changes. Spreadsheets are the original *reactive programming*. React is the most popular web version.
+In a spreadsheet, the content of a formula cell is a function of other data cells, and when those data cells change, the formula cell changes. In React, a component is a function of the data it depends on, and it is redrawn when that data changes (the next chapter shows the redrawing). Spreadsheets are the original *reactive programming*. React is the most popular web version.
 
-Another way to look at it is in terms of **imperative** vs **declarative** programming. In imperative programming you tell the computer what to do step by step; in declarative programming you tell it what you want to see, and it decides how to get there. A React component is declarative: it says what the page should look like for the data you have.
+Another way to look at it is in terms of **imperative** vs **declarative** programming. In imperative programming you tell the computer what to do step by step; in declarative programming you tell it what you want to see, and it decides how to get there. To show a list imperatively, you would find the `<ul>`, create an `<li>` for each item and append it; declaratively, you return the list you want, and React works out the steps.
 
-This chapter builds the first version of the class app, a to-do list manager, out of such functions.
+This chapter builds the first version of the class app, a to-do list manager, out of components.
 
 ## Components
 
@@ -28,36 +28,38 @@ function ToDoList() {
 }
 ```
 
-It is a plain JavaScript function. What it returns looks like HTML but is not the page itself; it is a *description* of what the page should contain, and React turns the description into the page.
+It is a plain JavaScript function. What it returns looks like HTML but is not the page itself; it is a *description* of what the page should contain, and React turns the description into the page. (Which component goes on the page first is set up once, in `main.jsx`: see the [React Starter Kit](React-Starter-Kit.md).)
 
 > **In React:** a component's name starts with a capital letter. That is how React tells your components (`<ToDoList>`) apart from built-in tags (`<ul>`), so `toDoList` would not work.
 
 ### The markup is called JSX, and it is a little stricter than HTML
 
-The HTML-like part is called **JSX** (JavaScript + XML). It looks like HTML but is a little stricter: a component returns a single element, which is why the examples wrap theirs in `<>…</>`, and every tag must be closed. The compiler names each rule the first time you break it, and [the appendix](#appendix-jsxs-rules) lists them.
+The HTML-like part is called **JSX** (JavaScript + XML). It looks like HTML but is a little stricter: a component returns a single element, which is why the examples wrap theirs in `<>…</>`, an empty wrapper called a *fragment*, and every tag must be closed. The error message names each rule the first time you break it, and [the appendix](#appendix-jsxs-rules) lists them.
 
 ### Curly braces put any JavaScript expression into the markup
 
-Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is inside is evaluated and its value goes where the braces are, as text or as an attribute value. In the following example we define the name of the to-do list's owner in a separate variable that we pass to the JSX:
+Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is inside is evaluated and its value goes where the braces are, as text or as an attribute value. In the following example we define the name of the to-do list's owner in a separate variable that we pass to the JSX, and the heading's style in an object, with the CSS names in camelCase (`backgroundColor`):
 
 ```jsx
-const firstName = "Ada";
-const h1Style = { backgroundColor: "palegreen" };
+function ToDoList() {
+  const firstName = "Ada";
+  const h1Style = { backgroundColor: "palegreen" };
 
-return (
-  <>
-    <h1 style={h1Style}>To Do List for {firstName}</h1>
-    <ul>
-      <li>Buy milk</li>
-      <li>Book the dentist</li>
-    </ul>
-  </>
-);
+  return (
+    <>
+      <h1 style={h1Style}>To Do List for {firstName}</h1>
+      <ul>
+        <li>Buy milk</li>
+        <li>Book the dentist</li>
+      </ul>
+    </>
+  );
+}
 ```
 
 ### "Double curlies" are an object written in place
 
-You will often see `{{ … }}`. It is not new syntax: the outer pair is the window into JavaScript, the inner pair is an object defined inside it. The CSS style of a component can be defined in place as an object.
+You will often see `{{ … }}`. It is not new syntax: the outer pair is the window into JavaScript, the inner pair is an object defined inside it. The CSS style of an element can be defined in place as an object.
 
 ```jsx
 <h1 style={{ backgroundColor: "palegreen" }}>...</h1>
@@ -90,7 +92,7 @@ function ToDoList(props) {
     <>
       <h1>To Do List for {props.firstName}</h1>
       <ul>
-        {/* ... props.todos ... */}
+        {/* props.todos, shown under Lists */}
       </ul>
     </>
   );
@@ -99,9 +101,9 @@ function ToDoList(props) {
 
 ### Destructuring makes components more readable
 
-In JavaScript, destructuring extracts properties from an object by the name of their key.
+In JavaScript, destructuring extracts properties from an object by the name of their key: `const { firstName } = props;` reads `props.firstName` into a variable called `firstName`.
 
-Done in the function definition, it practically implements named parameters -- a way of passing parameters that is implemented in many languages:
+Done in the function definition, it practically gives you named parameters, which many languages, such as Python, have built in:
 
 ```jsx
 function ToDoList({ firstName, todos }) {
@@ -109,7 +111,7 @@ function ToDoList({ firstName, todos }) {
     <>
       <h1>To Do List for {firstName}</h1>
       <ul>
-        {/* ... todos ... */}
+        {/* todos, shown under Lists */}
       </ul>
     </>
   );
@@ -143,7 +145,7 @@ Used with the two items from the beginning of the chapter:
   todos={["Buy milk", "Book the dentist"]} />
 ```
 
-`map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Add a string to `todos` and a row appears; nothing else has to change.
+`map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Pass one more string in `todos` and there is one more row; nothing else has to change. The `key` on each `<li>` comes next.
 
 ### React expects every element of a list to have a unique key
 
@@ -151,7 +153,7 @@ Leave the key out and React warns you in the console. A key must be **unique** a
 
 ### Markup is written inside the code, not in a separate template
 
-Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
+Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `? :`.
 
 ## Children
 
@@ -176,13 +178,13 @@ function Card({ title, text, style }) {
 />
 ```
 
-That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, it does not fit: a component is not a string.
+That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, it does not fit a `text` prop meant for a sentence.
 
 ### A component does not always know up front what it will contain
 
-A `Card` should not know whether it holds a to-do list or a paragraph. It knows it has a title and a frame to draw around whatever it is handed.
+A `Card` should not know whether it holds a to-do list or a paragraph.
 
-React has a prop for exactly this: `children` passes **JSX** to the component, everything written between the component's opening and closing tags. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`, a prop like any other.
+React has a prop for exactly this: `children` passes **JSX** to the component, everything written between the component's opening and closing tags. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`, a prop like any other. The style is now `Card`'s own, the same for every card:
 
 ```jsx
 const cardStyle = {
@@ -215,7 +217,7 @@ function Card({ title, children }) {
 
 With `children`, the component stops describing its content and only describes its *frame*. Think of a picture frame: whoever makes the frame decides its wood, its color and its size, but not which picture goes in it. That is decided later, by whoever hangs the picture.
 
-`Card` is split the same way. The border, the padding and the title are `Card`'s own: they look the same wherever a card appears, and if you change them, every card changes. What goes inside belongs to the component that *uses* the card: above, `App` puts a to-do list in one card and a sentence in the other, and `Card`'s code did not change at all. You could put a component in it tomorrow that does not exist today.
+`Card` is split the same way. The border, the padding and the title are `Card`'s own: they look the same wherever a card appears, and if you change them, every card changes. What goes inside belongs to the component that *uses* the card: the code above puts a to-do list in one card and a sentence in the other, and `Card`'s code did not change at all. You could put a component in it tomorrow that does not exist today.
 
 > **The rule of thumb.** If it is data the component needs to *use* (a name, a count, a
 > list of to-dos), make it a prop. If it is JSX the component only needs to *place*, use `children`.
@@ -273,13 +275,13 @@ function handleAdd(event) {
 }
 ```
 
-The next section shows what the event object is really for: stopping an event on its way up.
+The next subsection shows one use of it: stopping an event on its way up.
 
 <!-- lecture 1 stopped here; state and bubbling opened lecture 2 -->
 
 ### Events bubble up from the element to its ancestors
 
-An event on an element is also an event on everything that contains it. If a button and the row around it both have an `onClick`, a click on the button runs both, the inner one first.
+An event on an element is also an event on everything that contains it. If a button and the row around it both have an `onClick`, a click on the button runs both.
 
 Say each row of the list opens the to-do when clicked, and has a **×** button to delete it. Neither does anything real yet; the handlers only log:
 
@@ -308,7 +310,7 @@ function ToDoList({ firstName, todos }) {
 }
 ```
 
-Each handler needs to know *which* to-do was clicked, so `onClick` gets a small arrow function that calls it with the to-do: still a function handed over, not a call.
+Each handler needs to know *which* to-do was clicked, so `onClick` gets a small arrow function that calls it with the to-do: still a function handed over, not a call. The arrow function is what receives the event; it passes the to-do on instead.
 
 Click the **×** next to *Buy milk* and the console shows both:
 
@@ -337,11 +339,11 @@ Its sibling, `event.preventDefault()`, stops the browser's own reaction to an ev
 
 ## The whole app
 
-**The app now.** Ada's list, and Armin's list framed as shared, on one page.
+**The app now.** Ada's list, and Armin's list framed as shared, are on one page.
 
 ### The screen is a tree of components
 
-A list row is a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
+A list row could be a component. So is the list, and so is the whole page. You build a screen by nesting small components inside bigger ones, and there is no other unit: it is components all the way down.
 
 `App` is a component too, and all it does is put the others together:
 
@@ -365,20 +367,18 @@ function App() {
 }
 ```
 
-Drawn as a tree:
+Drawn as a tree, with `ToDoList` as in Lists:
 
 ```
 App
 ├── ToDoList  (Ada)
 │   ├── h1
-│   ├── ul → li, li
-│   └── button
+│   └── ul → li, li
 └── Card  (Shared with me)
     ├── h2
-    └── ToDoList  (Armin)   ← its children, from App
+    └── ToDoList  (Armin)   ← Card's children, from App
         ├── h1
-        ├── ul → li, li
-        └── button
+        └── ul → li, li
 ```
 
 ## Exam Questions
@@ -389,7 +389,6 @@ App
 4. When would you pass content to a component as `children` rather than as an ordinary prop?
 5. How does a component respond to a click, and what does the handler receive?
 6. What is the difference between `onClick={handleAdd}` and `onClick={handleAdd()}`?
-7. Why is React called *reactive*? What do a spreadsheet and a component have in common?
 
 ## References
 
