@@ -321,8 +321,6 @@ App
 
 ### 6. A button inside a list row and the row itself both have an `onClick`. What happens when you click the button, and how do you stop it?
 
-### 7. Write a `ToDoList` component that receives `firstName` and `todos` and shows them.
-
 ## References
 
 From the [react.dev](https://react.dev) documentation:
