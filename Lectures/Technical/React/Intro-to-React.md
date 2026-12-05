@@ -383,15 +383,10 @@ App
 
 ## Exam Questions
 
-**General ideas**
-
 1. What is a component, and how is a screen built out of components?
 2. How are props like a function's parameters, and how does destructuring give you named parameters?
 3. When would you pass content to a component as `children` rather than as an ordinary prop?
 4. What is the difference between `onClick={handleAdd}` and `onClick={handleAdd()}`?
-
-**React Specific**
-
 5. A button inside a list row and the row itself both have an `onClick`. What happens when you click the button, and how do you stop it?
 6. Why is React called *reactive*? What do a spreadsheet and a component have in common?
 

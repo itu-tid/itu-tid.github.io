@@ -172,7 +172,7 @@ def exam_list(lines, start):
         item = re.match(r"^\d+\.\s+(.*)", line)
         group = re.match(r"^\*\*(.+)\*\*\s*$", line)
         if group:
-            out += ["", line.strip(), ""]
+            out += ["", "`\\noindent`{=latex}" + line.strip(), ""]
             continue
         if item:
             n += 1
@@ -181,7 +181,7 @@ def exam_list(lines, start):
         m = re.match(r"^#+\s*(\d+\.\s*)?(.*)", line)
         if line.startswith("#") and m and not m.group(1):
             # an unnumbered heading groups the questions after it
-            out += ["", f"**{m.group(2).strip()}**", ""]
+            out += ["", f"`\\noindent`{{=latex}}**{m.group(2).strip()}**", ""]
             continue
         if line.startswith("#") and m:
             n += 1
@@ -207,7 +207,9 @@ def chapter_markdown(title, prose, notes):
         if any(l.strip() for l in ref):
             refs += [l for l in ref if l.strip()] + [""]
     if exams:
-        md += ["### Exam questions {.unnumbered}", "", *exams]
+        # ragged right: a question full of code would otherwise be stretched to the margin
+        md += ["### Exam questions {.unnumbered}", "", "```{=latex}", "\\begingroup\\raggedright", "```", "",
+               *exams, "", "```{=latex}", "\\par\\endgroup", "```", ""]
     if refs:
         md += ["### Further reading {.unnumbered}", "", *refs]
     return "\n".join(md)
