@@ -18,7 +18,7 @@ Here is a component that shows a to-do list with two items:
 export default function ToDoList() {
   return (
     <>
-      <h1>To Do List for Anna</h1>
+      <h1>To Do List for Ada</h1>
       <ul>
         <li>Buy milk</li>
         <li>Book the dentist</li>
@@ -41,7 +41,7 @@ The HTML-like part is called **JSX** (JavaScript + XML). It looks like HTML but 
 Inside JSX, `{…}` opens a window back into JavaScript. Whatever expression is inside is evaluated and its value goes where the braces are, as text or as an attribute value. In the following example we define the name of the to-do list's owner in a separate variable that we pass to the JSX:
 
 ```jsx
-const firstName = "Anna";
+const firstName = "Ada";
 const h1Style = { backgroundColor: "palegreen" };
 
 return (
@@ -75,8 +75,8 @@ When passing props to a component, you pass them like HTML attributes:
 function TwoListsApp() {
   return (
     <>
-      <ToDoList firstName="Anna" todos={["Call Lea"]} />
-      <ToDoList firstName="Lea" todos={["Buy milk"]} />
+      <ToDoList firstName="Ada" todos={["Call Armin"]} />
+      <ToDoList firstName="Armin" todos={["Buy milk"]} />
     </>
   );
 }
@@ -139,7 +139,7 @@ Used with the two items from the beginning of the chapter:
 
 ```jsx
 <ToDoList
-  firstName="Anna"
+  firstName="Ada"
   todos={["Buy milk", "Book the dentist"]} />
 ```
 
@@ -195,7 +195,7 @@ function Card({ title, children }) {
 }
 
 <Card title="Shared with me">
-  <ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
+  <ToDoList firstName="Armin" todos={["Buy milk", "Book the dentist"]} />
 </Card>
 
 <Card title="Nothing shared">
@@ -265,7 +265,7 @@ Click the **×** and both handlers run: the item is deleted, and the row you jus
 
 ## The whole app
 
-**The app now.** Anna's list, and Konstantina's list framed as shared, on one page.
+**The app now.** Ada's list, and Armin's list framed as shared, on one page.
 
 ### The screen is a tree of components
 
@@ -277,10 +277,10 @@ A list row is a component. So is the list, and so is the whole page. You build a
 function App() {
   return (
     <>
-      <ToDoList firstName="Anna" todos={["Call the landlord", "Book the dentist"]} />
+      <ToDoList firstName="Ada" todos={["Call the landlord", "Book the dentist"]} />
 
       <Card title="Shared with me">
-        <ToDoList firstName="Konstantina" todos={["Buy milk", "Book the dentist"]} />
+        <ToDoList firstName="Armin" todos={["Buy milk", "Book the dentist"]} />
       </Card>
     </>
   );
@@ -291,13 +291,13 @@ Drawn as a tree:
 
 ```
 App
-├── ToDoList  (Anna)
+├── ToDoList  (Ada)
 │   ├── h1
 │   ├── ul → li, li
 │   └── button
 └── Card  (Shared with me)
     ├── h2
-    └── ToDoList  (Konstantina)      ← its children, handed in by App
+    └── ToDoList  (Armin)      ← its children, handed in by App
         ├── h1
         ├── ul → li, li
         └── button
