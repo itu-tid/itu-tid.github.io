@@ -185,7 +185,10 @@ A `Card` should not know whether it holds a to-do list or a paragraph. It knows 
 React has a prop for exactly this: `children` passes **JSX** to the component, everything written between the component's opening and closing tags. That is why almost every layout component (cards, modals, page wrappers) ends up taking `children`, a prop like any other.
 
 ```jsx
-const cardStyle = { border: "1px solid gray", padding: 8 };
+const cardStyle = {
+  border: "1px solid gray",
+  padding: "1em",
+};
 
 function Card({ title, children }) {
   return (
