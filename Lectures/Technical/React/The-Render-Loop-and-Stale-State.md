@@ -19,6 +19,10 @@ Your component is a function that returns what the screen should look like. Reac
 
 Every turn of the loop is one call of your function. Between two events that call no setter, the screen, and every handler on it, stays the same render.
 
+### The JSX a component returns is ordinary function calls
+
+The browser never sees JSX. A build step translates every tag into an ordinary function call before the code runs, so `<h1>My To-Do</h1>` ends up as roughly `createElement("h1", null, "My To-Do")`. What your component returns is therefore plain data, a tree of objects describing the screen, and React compares each render's tree with the previous one to find what to change.
+
 ## Stale state
 
 ### Deleting two to-dos quickly brings the first one back

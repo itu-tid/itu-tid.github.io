@@ -33,11 +33,9 @@ It is a plain JavaScript function. What it returns looks like HTML but is not th
 
 > **In React:** a component's name starts with a capital letter. That is how React tells your components (`<ToDoList>`) apart from built-in tags (`<ul>`), so `toDoList` would not work.
 
-### The markup is JSX, and the browser never sees it
+### The markup is called JSX, and it is a little stricter than HTML
 
 The HTML-like part is called **JSX** (JavaScript + XML).
-
-The browser never sees JSX. A build step translates every tag into an ordinary function call before the code runs, so `<h1>My To-Do</h1>` ends up as roughly `createElement("h1", null, "My To-Do")`.
 
 JSX looks like HTML but is a little stricter: a component returns a single element, which is why the examples wrap theirs in `<>…</>`, and every tag must be closed. The compiler names each rule the first time you break it, and [the appendix](#appendix-jsxs-rules) lists them.
 
