@@ -33,11 +33,9 @@ It is a plain JavaScript function. What it returns looks like HTML but is not th
 
 > **In React:** a component's name starts with a capital letter. That is how React tells your components (`<ToDoList>`) apart from built-in tags (`<ul>`), so `toDoList` would not work.
 
-### Markup is written inside the code, not in a separate template
+### The markup is JSX, and the browser never sees it
 
 The HTML-like part is called **JSX** (JavaScript + XML).
-
-Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
 
 The browser never sees JSX. A build step translates every tag into an ordinary function call before the code runs, so `<h1>My To-Do</h1>` ends up as roughly `createElement("h1", null, "My To-Do")`.
 
@@ -168,6 +166,10 @@ function ToDoList({ firstName, todos }) {
 ```
 
 `map` turns an array of **strings** into an array of **elements**, and React draws an array of elements by drawing each one. That is the whole mechanism. Add a string to `todos` and a row appears; nothing else has to change.
+
+### Markup is written inside the code, not in a separate template
+
+Many web frameworks keep the markup in a separate template file with its own small language for loops and conditions. JSX puts it inside JavaScript instead, so the description of the screen can use everything the language has: variables, functions, `map`, `if`.
 
 ### A key tells React which item is which
 
