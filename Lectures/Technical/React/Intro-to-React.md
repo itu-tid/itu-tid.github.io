@@ -160,7 +160,6 @@ Many web frameworks keep the markup in a separate template file with its own sma
 Say we want to draw a frame with a title around some content. A first try takes everything as ordinary props: the title and the content as strings, and the style as an object:
 
 ```jsx
-const cardStyle = { border: "1px solid gray", padding: "1em" };
 
 function Card({ title, text, style }) {
   return (
@@ -174,13 +173,15 @@ function Card({ title, text, style }) {
 <Card
   title="Nothing shared"
   text="Nobody has shared a list with you yet."
-  style={cardStyle}
+  style={{ border: "1px solid gray", padding: "1em" }}
 />
 ```
 
-That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, it gets awkward: a component does not fit in a string. You would add a `todos` prop, then a `firstName` prop, and the card would slowly learn about everything that might ever go in it.
+That works exactly as long as the content is one sentence. The moment you want a whole `ToDoList` inside the card, it is not possible: a component does not fit in a string. 
 
-### `children` carries JSX the component only has to place
+Sometimes a component, does not want to know the details of the content. 
+
+### A component does not always know up front what it will contain
 
 When a component wraps some JSX, that is available inside of it as the `children` parameter, alongside the `props`.
 
