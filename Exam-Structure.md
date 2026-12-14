@@ -2,11 +2,16 @@
 
 ## On the day
 
-- **Demo** — 5–7 minutes, maximum.
-- **Mini presentation** — 5–7 minutes: corrections or completions to the report, late changes to the code, and lessons learned. Late changes matter: realistically we will not have looked at the code more than a week before the oral exams, so anything you fixed or finished after submission is worth naming.
-- **Group discussion** — 10 to 30 minutes.
-- **Individual examination** — 15 minutes.
-- **Feedback.**
+Each group gets 30 minutes per student: 1 hour for a group of two, 2 hours for a group of four.
+
+- **Together, about 20 minutes:**
+  - **Demo** — 5 minutes, maximum.
+  - **Mini presentation** — corrections or completions to the report, late changes to the code, and lessons learned. Late changes matter: realistically we will not have looked at the code more than a week before the oral exams, so anything you fixed or finished after submission is worth naming.
+  - **Group discussion.**
+- **Individual examination** — 15 minutes each, while the rest of the group waits outside.
+- **Feedback** — 5 minutes each.
+
+What is left of the slot is a short break.
 
 The individual examination is where the course's deal is settled: you may have used AI as much as you liked, and you own every line when we meet.
 
