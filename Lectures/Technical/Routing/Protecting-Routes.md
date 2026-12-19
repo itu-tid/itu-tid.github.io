@@ -135,3 +135,5 @@ It is tempting to write `Parse.User.current()` inside `RequireAuth` and save the
 ### 3. Why does `RequireAuth` take `user` as a prop, instead of calling `Parse.User.current()` itself?
 
 ### 4. What does `replace` change in `<Navigate to="/login" replace />`? What goes wrong with the *back* button without it?
+
+### 5. When you protect your routes, do you protect the pages, or the users? Show where in your own app each one happens.

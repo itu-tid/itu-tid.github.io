@@ -50,6 +50,7 @@ Five to seven minutes is short, and the failure modes are consistent — these c
 **React**
 - How is routing implemented in React?
 - How do you protect a route so it is not available to a user who is not logged in?
+- And with that, do you protect the pages, or the users? What stops someone who skips your pages and talks to Parse directly?
 - What are hooks, and why? Which are the most used, and how do they work?
 - How do you run code when a component is created?
 - How can you reuse code with a custom hook? Do you have an example from your codebase?
